@@ -69,7 +69,7 @@ export function initHayot(game) {
   // ================= KIRISH/CHIQISH, SAQLASH =================
   const save0 = game.save;
   game.save = () => { if (IN.inside && IN.ret) { const p = pl.p, b = p.slice(), y = pl.yaw; p[0] = IN.ret[0]; p[2] = IN.ret[1]; pl.yaw = IN.ret[2]; try { save0(); } finally { p[0] = b[0]; p[1] = b[1]; p[2] = b[2]; pl.yaw = y; } } else save0(); };
-  HY.enterHome = () => { const h = game.site.places.uy.home; let x = pl.p[0], z = pl.p[2]; IN.enter('home', [x, z, Math.atan2(x - h.x, z - h.z)]); toast(`🏠 Uyingizga xush kelibsiz! ${['Chodir', 'Kulba', 'Hovli uy', 'Ikki qavatli uy', 'Villa'][st.home.lvl]} — [E] bilan narsalardan foydalaning`, 'good'); };
+  HY.enterHome = () => { const h = game.site.places.uy.home; IN.enter('home', [h.door[0], h.door[1], h.yaw]); /* chiqishda — eshik oldida, hovliga qarab (kirilgan tasodifiy joyda emas) */ toast(`🏠 Uyingizga xush kelibsiz! ${['Chodir', 'Kulba', 'Hovli uy', 'Ikki qavatli uy', 'Villa'][st.home.lvl]} — [E] bilan narsalardan foydalaning`, 'good'); };
   HY.enterShop = (sh) => { IN.enter('shop', sh.out); IN.talkT = 2.5; toast(`Sotuvchi: «${GREET[(Math.random() * GREET.length) | 0]}»`, 'gold'); sfx('bell'); };
   // uy ichida tashqi harakatlar mumkin emas
   const da0 = L.doAction; const OUTDOOR = ['fire', 'tent', 'snow', 'flag', 'sapling', 'plant', 'pull', 'whistle'];
