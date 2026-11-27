@@ -72,14 +72,17 @@ export class UI {
     // Ekrandagi tugmalar klaviaturaning o'zini bosadi: bosilganda tugma kodi kiritishga qo'shiladi, qo'yib yuborilganda olinadi —
     // shuning uchun tugma va klavisha AYNAN bir xil ishlaydi (controls.js jadvali)
     const inp = this.g.input, held = new Map();
-    const vDown = (e) => { const b = e.target.closest('[data-code]'); if (!b || e.button > 0) return; e.preventDefault(); e.stopPropagation(); const c = b.dataset.code; if (!c) return; inp.keys.add(c); inp.pressed.add(c); held.set(e.pointerId, [c, b]); b.classList.add('act'); this.g.audio.init(); };
+    // yengil tebranish (telefon): har boshqaruv tugmasi bosilganda ~8 ms; Sozlamalar → Tebranish bilan o'chiriladi
+    const buzz = this.buzz = () => { const st = this.g.state; if (st && st.set.vib !== false && navigator.vibrate && e_touch()) try { navigator.vibrate(8); } catch { /* ba'zi brauzerlarda taqiqlangan */ } };
+    const e_touch = () => document.documentElement.classList.contains('touch');
+    const vDown = (e) => { const b = e.target.closest('[data-code]'); if (!b || e.button > 0) return; e.preventDefault(); e.stopPropagation(); const c = b.dataset.code; if (!c) return; buzz(); inp.keys.add(c); inp.pressed.add(c); held.set(e.pointerId, [c, b]); b.classList.add('act'); this.g.audio.init(); };
     const vUp = (e) => { const h = held.get(e.pointerId); if (!h) return; held.delete(e.pointerId); if (![...held.values()].some((q) => q[0] === h[0])) inp.keys.delete(h[0]); h[1].classList.remove('act'); };
     for (const box of [this.abar, this.prompt, this.$('h-top')]) box.addEventListener('pointerdown', vDown);
     addEventListener('pointerup', vUp); addEventListener('pointercancel', vUp);
     // sensorli ekran: chapda virtual joystik (yurish / rul, gaz va tormoz), o'ngda pedallar (transportda)
     const tc = (this.touch = el('div')); tc.id = 'touch'; this.root.appendChild(tc);
     const t = inp.touch;
-    const tb = (txt, cls, style, on, off) => { const b = el('div', 'tb ' + cls, txt); b.style.cssText = style; const dn = (e) => { e.preventDefault(); b.classList.add('act'); on(); }, up = (e) => { e.preventDefault(); b.classList.remove('act'); off(); }; b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); tc.appendChild(b); };
+    const tb = (txt, cls, style, on, off) => { const b = el('div', 'tb ' + cls, txt); b.style.cssText = style; const dn = (e) => { e.preventDefault(); b.classList.add('act'); buzz(); on(); }, up = (e) => { e.preventDefault(); b.classList.remove('act'); off(); }; b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); tc.appendChild(b); };
     tb('▲', 'pedal', '', () => (t.gas = 1), () => (t.gas = 0)); tb('▼', 'pedal', '', () => (t.brake = 1), () => (t.brake = 0)); // joylashuv to'liq style.css'da (yotiqda yonma-yon, tikda ustma-ust)
     // haydashda chapda ◀ ▶ rul tugmalari (standart); piyodada esa joystik qoladi — yurish uchun u qulayroq
     const dir = { l: 0, r: 0 }, dsync = () => { t.jx = dir.r - dir.l; };
@@ -94,7 +97,10 @@ export class UI {
     joy.addEventListener('pointermove', (e) => { if (e.pointerId === jid) jmove(e); });
     const jend = (e) => { if (e.pointerId !== jid) return; jid = null; t.jx = t.jy = 0; knob.style.transform = ''; joy.classList.remove('act'); };
     joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
-    this.touchOn = () => { tc.classList.add('on'); hud.classList.add('touch'); document.documentElement.classList.add('touch'); this.applyCtl(); };
+    this.touchOn = () => { tc.classList.add('on'); hud.classList.add('touch'); document.documentElement.classList.add('touch'); this.applyCtl(); wakeLock(); };
+    // telefon ekrani o'yin paytida o'chib qolmasin (Wake Lock; brauzer qo'llamasa jim o'tadi). Tab yashirinib qaytganda qayta olinadi
+    let wl = null; const wakeLock = () => { if (wl || document.hidden || !navigator.wakeLock) return; navigator.wakeLock.request('screen').then((l) => { wl = l; l.addEventListener('release', () => (wl = null)); }).catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && document.documentElement.classList.contains('touch')) wakeLock(); });
     // boshqaruv turi: tugmalar (standart) yoki joystik — Sozlamalardan almashtiriladi; avto-gaz bayrog'i ham shu yerda sinxronlanadi
     this.applyCtl = () => { const s = this.g.state.set, j = s.ctl === 'joy'; tc.classList.toggle('joyctl', j); inp.touch.auto = !!s.autogas; t.jx = t.jy = 0; knob.style.transform = ''; dir.l = dir.r = 0; };
     addEventListener('touchstart', this.touchOn, { once: true, passive: true });
@@ -106,6 +112,8 @@ export class UI {
   banner(a, b = '', kind = '') { const e = this.bannerEl; e.className = 'on ' + kind; e.innerHTML = `<h2>${a}</h2>${b ? `<p>${b}</p>` : ''}`; clearTimeout(this._bt); this._bt = setTimeout(() => (e.className = kind), kind === 'place' ? 1800 : 3600); }
   update(dt) {
     const g = this.g, car = g.car, st = g.state, pl = g.player, foot = pl.onFoot;
+    // bir martalik maslahat: telefonda tik holatda o'ynayotganga yotiq tutish qulayligini aytamiz
+    if (!this._rotHint && g.mode === 'play' && this.hud.classList.contains('touch') && innerHeight > innerWidth * 1.2) { this._rotHint = 1; this.toast("Maslahat: telefonni yotiq (gorizontal) tutsangiz o'ynash qulayroq"); }
     const kmh = Math.round(Math.abs(car.speed) * 3.6);
     this.set('h-money', som(st.money)); this.set('h-stars', g.totalStars() + '/' + g.maxStars); this.set('h-karma', Math.floor(st.karma));
     const lv = g.level(); if (this._lv !== lv) { if (this._lv && lv > this._lv) { this.banner('Yangi daraja!', g.levelName(), 'gold'); g.audio.sfx('win'); } this._lv = lv; this.$('h-lvl').innerHTML = `<small>${lv}-daraja</small> ${g.levelName()}`; }
@@ -232,7 +240,7 @@ export class UI {
         <div class="stat"><span>🚗 Transportlar</span><b>${own}/${VEHICLES.length}</b></div><div class="stat"><span>🏠 Uy</span><b>${HOME_LEVELS[st.home.lvl].name}</b></div><div class="stat"><span>❤ Yaxshilik</span><b>${Math.floor(st.karma)}</b></div></div>`}
       <div class="m-foot">v2.0 · W A S D — haydash · F — tushish/chiqish · Probel — drift · Shift — nitro</div>`;
     m.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; g.audio.init(); g.audio.sfx('click'); const a = b.dataset.a;
-      if (a === 'play') { st.fresh = false; this.screenName = null; this.close(); g.startPlay(); }
+      if (a === 'play') { st.fresh = false; this.screenName = null; this.close(); g.startPlay(); if (document.documentElement.classList.contains('touch') && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } // telefonda o'yin to'liq ekranda — manzil paneli xalaqit bermaydi
       else if (a === 'new') this.confirm("Yangi o'yin", "Hozirgi o'yin zaxiraga olinadi (Sozlamalar → Zaxiradan tiklash), keyin hammasi boshidan boshlanadi. Rostdan ham yangidan boshlaysizmi?", "Ha, yangidan boshlash", () => g.resetSave(), 'menu');
       else if (a === 'online') this.open('online', { back: 'menu' });
       else if (a === 'help') this.open('help', { back: 'menu' }); else if (a === 'set') this.open('settings', { back: 'menu' });
@@ -273,6 +281,7 @@ export class UI {
     if (document.documentElement.classList.contains('touch')) { // faqat sensorli ekranda ko'rinadi
       const cb = btn(s.ctl === 'joy' ? 'Joystik' : 'Tugmalar', () => { s.ctl = s.ctl === 'joy' ? 'btn' : 'joy'; cb.textContent = s.ctl === 'joy' ? 'Joystik' : 'Tugmalar'; this.applyCtl(); }, 'sec'); row('Sensorli boshqaruv', cb);
       row('Avto-gaz (gaz o\'zi bosiladi)', tgl(() => !!s.autogas, (v) => { s.autogas = v; this.applyCtl(); }));
+      row('Tebranish (tugma bosilganda)', tgl(() => s.vib !== false, (v) => { s.vib = v; if (v && navigator.vibrate) try { navigator.vibrate(12); } catch {} }));
     }
     w.appendChild(el('p', 'sub', "O'yin sekinlashsa, grafika sifatini pasaytiring. Aniqlik avtomatik moslashadi."));
     w.appendChild(btn('Tayyor', () => { g.save(); this.open(d.back); }));
