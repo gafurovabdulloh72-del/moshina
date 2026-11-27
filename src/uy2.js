@@ -114,6 +114,7 @@ export function initUy2(game) {
       const g = new GB(3531), gl = new GB(3532); g.jit = 0.02; gl.jit = 0; const [cx, cz] = GL(0, 0), ya = yawH + gSite.a; g.translate(cx, floorY, cz).rotY(ya); gl.translate(cx, floorY, cz).rotY(ya); const wy = 3.0, dep = floorY - gSite.lo + 0.5;
       g.color(0x8f8a80).box(0, -dep / 2, 0, 7.0, dep, 7.4); g.color(0xa8a49c).box(0, 0.02, 0, 6.6, 0.06, 7.0); g.color(0x8e8a82); for (let i = -3; i <= 3; i++) g.box(i * 0.95, 0.055, 0, 0.02, 0.01, 7.0); // beton pol
       g.color(0xc8b8a0).box(0, wy / 2, -3.45, 6.8, wy, 0.2); for (const sx of [-1, 1]) g.box(sx * 3.3, wy / 2, 0, 0.2, wy, 7.1); for (const sx of [-1, 1]) g.box(sx * 2.85, wy / 2, 3.45, 0.7, wy, 0.2); g.box(0, wy - 0.3, 3.45, 5.0, 0.6, 0.2); // devorlar
+      for (const sx of [-1, 1]) g.push().translate(sx * 3.3, wy + 0.25, 0).rotX(0.06).box(0, -0.27, 0, 0.2, 0.54, 7.1).pop(); g.box(0, wy + 0.24, -3.45, 6.8, 0.5, 0.2); g.box(0, wy + 0.02, 3.45, 6.8, 0.08, 0.2); // qiya tom ostidagi devor uchlari: tom bilan devor orasidan osmon ko'rinmasin
       g.color(0xa8988a); for (let k = 0; k < 6; k++) g.box(0, 0.25 + k * 0.5, -3.34, 6.6, 0.02, 0.02); g.color(0x8a909c).push().translate(0, wy - 0.42, 3.3).rotZ(Math.PI / 2).cyl(10, 0.22, 0.22, -2.45, 2.45, { cap: true }).pop(); // ko'tarma darvoza o'rami
       g.color(0x6b6e78).push().translate(0, wy + 0.25, 0).rotX(0.06).box(0, 0, 0, 7.4, 0.12, 7.9).pop(); g.color(0x5a5e68); for (let i = -3.4; i <= 3.41; i += 0.38) g.push().translate(i, wy + 0.33, 0).rotX(0.06).box(0, 0, 0, 0.06, 0.05, 7.9).pop(); // tunuka tom
       g.color(0x7a4e2e).box(-2.75, 0.45, -1.2, 0.8, 0.9, 2.6); g.color(0x5a3a26).box(-2.75, 0.92, -1.2, 0.86, 0.05, 2.7); g.color(0x8a909c); for (let i = 0; i < 5; i++) g.box(-3.15, 1.6, -2.2 + i * 0.4, 0.02, 0.5, 0.04); g.color(0xd8392b).box(-2.75, 1.0, -0.4, 0.4, 0.14, 0.24); g.color(0x2a2c33).box(-2.7, 0.98, -1.6, 0.18, 0.06, 0.5); // dastgoh, asboblar
@@ -124,7 +125,12 @@ export function initUy2(game) {
       const grp = new THREE.Group(); const m = new THREE.Mesh(g.build(), MAT.flat); m.castShadow = true; m.receiveShadow = true; grp.add(m, sign); if (gl.count) grp.add(new THREE.Mesh(withMask(gl.build()), glowMat())); scene.add(grp);
       const cols = []; const seg = (a, b) => { const p = GL(a[0], a[1]), q = GL(b[0], b[1]); cols.push(COL.addSeg(p[0], p[1], q[0], q[1], 0.14, floorY - 1, floorY + wy)); };
       seg([-3.4, -3.45], [3.4, -3.45]); seg([-3.3, -3.45], [-3.3, 3.45]); seg([3.3, -3.45], [3.3, 3.45]); seg([-3.3, 3.45], [-2.5, 3.45]); seg([2.5, 3.45], [3.3, 3.45]); seg([-3.15, -2.5], [-3.15, 0.1]); seg([-2.35, -2.5], [-2.35, 0.1]);
-      const pt = T.addPatch(cx, cz, ya, 7.0, 6.6, floorY + 0.05, floorY + 0.05, T.SURF.ROAD); gObj = { grp, cols, pt }; dispVeh(); }
+      const pt = T.addPatch(cx, cz, ya, 7.0, 6.6, floorY + 0.05, floorY + 0.05, T.SURF.ROAD); gObj = { grp, cols, pt };
+      // ko'tarma darvoza: tunuka panel, yuqoriga o'raladi (uy3.js ochadi-yopadi); yopiqda — to'siq
+      { const dg = new GB(3533); dg.jit = 0; const dh = wy - 0.6; dg.color(0xb9bec8).box(0, -dh / 2, 0, 5.0, dh, 0.06); dg.color(0x9aa0aa); for (let y = -0.25; y > -dh; y -= 0.25) dg.box(0, y, 0.035, 5.0, 0.05, 0.02); dg.color(0x6b6e78).box(0, -dh + 0.04, 0.04, 5.0, 0.08, 0.05); dg.color(0x2a2c33).box(0, -dh + 0.35, 0.07, 0.5, 0.06, 0.05);
+        const dm = new THREE.Mesh(dg.build(), MAT.flat); dm.castShadow = true; dm.receiveShadow = true; const dp = new THREE.Group(), q = GL(0, 3.3); dp.position.set(q[0], floorY + dh, q[1]); dp.rotation.y = ya; dp.add(dm); grp.add(dp);
+        const a = GL(-2.5, 3.45), b = GL(2.5, 3.45), sh = COL.addSeg(a[0], a[1], b[0], b[1], 0.12, floorY - 1, floorY + wy); sh.dead = true; gObj.door = { mesh: dm, seg: sh, k: 1 }; }
+      dispVeh(); }
     if (gObj) { dispVeh(); gObj.grp.visible = want; for (const c of gObj.cols) c.dead = !want; if (gDisp) gDisp.root.visible = want; } };
   // garajdagi (saqlangan) transport ko'rinishi — yengil nusxa, chirog'i olib tashlangan (chiroqlar soni o'zgarmasin)
   const dispVeh = () => { const id = HV().gVeh; if (gDisp && gDisp.id === id) return; if (gDisp) { scene.remove(gDisp.root); gDisp = null; } if (!id || !vehById[id] || !gObj) return;
@@ -132,6 +138,7 @@ export function initUy2(game) {
     const sp = m.spec, fake = { wheels: [0, 1, 2, 3].map((k) => ({ len: sp.free - sp.sag, spin: 0, ly: (k < 2 ? sp.rF : sp.rR) + (sp.free - sp.sag) - sp.com })), steer: 0, fwd: 0 }; syncWheels(m, fake);
     const [x, z] = GL(0.4, -0.4); m.root.position.set(x, floorY + 0.08 + sp.com, z); m.root.rotation.y = yawH + gSite.a; if (m.rider) m.rider.visible = false; scene.add(m.root); gDisp = m; };
   U.garageDisp = () => gDisp;
+  U.gDoorObj = () => (gObj && gObj.door ? Object.assign(gObj.door, { on: gObj.grp.visible }) : null); // ko'tarma darvoza (uy3.js)
   // saqlangan transport 4 o'yin soatida o'zi ta'mirlanadi
   K.on(() => { if (H.garage && H.gVeh && H.gT != null && K.since(H.gT) >= 4 && st.veh.dmg[H.gVeh]) { delete st.veh.dmg[H.gVeh]; if (game.ui) toast(`🔧 Garajdagi ${vehById[H.gVeh] ? vehById[H.gVeh].name : 'transport'} to'liq ta'mirlandi`, 'good'); } });
   U.store = (id) => { if (!H.garage || !st.veh.own.includes(id)) return false; const cur = st.veh.cur; if (id === cur) return false; game.pickVehicle(id, U.gOut()); if (vehById[cur]) { H.gVeh = cur; H.gT = K.now(); } dispVeh(); sfx('door'); return true; };

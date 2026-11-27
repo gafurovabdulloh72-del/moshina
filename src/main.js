@@ -44,6 +44,7 @@ import { initSir } from './sir.js';
 import { initKurash } from './kurash.js';
 import { initBoyoq } from './boyoq.js';
 import { initUslub } from './uslub.js';
+import { initUy3 } from './uy3.js';
 import { initDaromad } from './daromad.js';
 
 const FIXED = 1 / 120, TEST = !!window.__TEST;
@@ -114,6 +115,7 @@ async function boot() {
   initPoyga(game); initMahorat(game); // poygalar: cheksiz poyga, aylanma poygalar, yo'l egasi ([1]); Yulduz yo'li va transport mahorati (qulay/tryuk'dan keyin — ular ustiga quriladi)
   initSir(game); // mish-mishlar, aholi munosabati, qazilma maydoni va muzey, oltin muhrlar, kun vaqti ahamiyati
   initBoyoq(game); initUslub(game); initKurash(game); // bo'yoq ustaxonasi va shina to'plamlari, uy uslubi (zamonaviy / an'anaviy hovli), Karvonsaroydagi kurash davrasi
+  initUy3(game); // uy mayda detallari: ichki eshiklar, zina va balkon, hovli va garaj darvozalari, ayvon/zinapoyada yurish
   initDaromad(game); // ish e'lonlari va yangi daromad yo'llari: transport ishlari, piyoda ishlar, savdo va hunar, sarmoya; telefon «Daromad»
   game.applyQuality('boot'); resize();
   game.gfx.precompile(); // barcha sheyderlar yuklash paytida tayyorlanadi

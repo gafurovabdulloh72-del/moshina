@@ -119,6 +119,8 @@ export class Sound {
       case 'unlock': this.tone(1760, t, 0.08, 'square', 0.05); break;
       case 'blink': this.burst(t, 0.025, 'bandpass', k > 0 ? 3200 : 2500, 4, 0.12); break; // burilish chirog'i relesi: «tik-tak»
       case 'revBeep': this.tone(1250, t, 0.22, 'square', 0.045); break; // og'ir transport orqaga yurganda
+      case 'creak': this.tone(340, t, 0.32, 'sawtooth', 0.035 * k, null, 0.04, 1.6); this.tone(510, t + 0.08, 0.22, 'triangle', 0.03 * k, null, 0.03, 1.3); this.burst(t, 0.3, 'bandpass', 1800, 3, 0.05 * k, 1.4); break; // eshik oshig'i g'ichirlashi (uy3.js)
+      case 'roll': for (let i = 0; i < 7; i++) this.burst(t + i * 0.13, 0.11, 'bandpass', 900 + (i % 2) * 300, 2, 0.12 * k); this.tone(70, t, 0.95, 'sawtooth', 0.05 * k, null, 0.05, 1.2); break; // garaj ko'tarma darvozasi (uy3.js)
       case 'fire': this.burst(t, 0.6, 'bandpass', 900, 0.6, 0.4, 2.5); break;
       case 'drum': { const n = Math.max(1, Math.round(k)); for (let i = 0; i < n; i++) { const t1 = t + i * 0.21; this.tone(96, t1, 0.24, 'sine', 0.32, null, 0.002, 0.55); this.burst(t1, 0.08, 'bandpass', 420, 1.1, 0.3); if (i % 2) this.burst(t1 + 0.105, 0.05, 'bandpass', 1500, 1.4, 0.16); } break; } // doira/nog'ora (kurash.js): k — zarblar soni
       case 'crowd': for (let i = 0; i < 3; i++) this.burst(t + i * 0.12, 1.5 - i * 0.3, 'bandpass', 900 + i * 520, 0.55, 0.16 * k, 1.12); for (let i = 0; i < 6; i++) this.tone(520 + Math.random() * 380, t + Math.random() * 0.5, 0.35, 'sawtooth', 0.012 * k, null, 0.06, 1.18); break; // olomon qiyqirig'i

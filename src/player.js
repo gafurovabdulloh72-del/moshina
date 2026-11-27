@@ -110,6 +110,7 @@ export class Player {
     nx = clamp(nx, -3150, 3150); nz = clamp(nz, -3150, 3150);
     const avx = dt > 1e-4 ? (nx - p[0]) / dt : 0, avz = dt > 1e-4 ? (nz - p[2]) / dt : 0; // haqiqiy siljish (devorga tiralganda ~0) — animatsiya uchun
     p[0] = nx; p[2] = nz; p[1] += v[1] * dt;
+    { const IN = g.interior, I = IN && IN.inside && IN.cur && IN.cur(); if (I && I.h && I.o) { const cy = I.o[1] + I.h - 1.9; if (p[1] > cy) { p[1] = Math.max(cy, I.o[1]); if (v[1] > 0) v[1] = 0; } } } // xona ichida sakraganda bosh shiftdan o'tib ketmasin
     const gy = T.ground(nx, nz, p[1] + 0.7).y;
     if (!this.swim) { if (p[1] <= gy) { if (!this.grounded) this._land(v[1], st); p[1] = gy; v[1] = 0; this.grounded = true; } else if (this.grounded && p[1] - gy < 0.45 && v[1] <= 0) p[1] = gy; else this.grounded = false; }
     else if (p[1] < gy) p[1] = gy;

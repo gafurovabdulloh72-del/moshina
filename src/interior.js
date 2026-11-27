@@ -130,7 +130,9 @@ export function initInterior(game) {
     for (const d of doors) { const L = d.b - d.a; wallBox(d.ax, d.c, d.a, d.b, 2.15, h, wallC);
       const post = (v) => { g.color(0x6e4a30); if (d.ax === 'z') g.box(v, 1.08, d.c, 0.07, 2.16, WT + 0.06); else g.box(d.c, 1.08, v, WT + 0.06, 2.16, 0.07); };
       post(d.a); post(d.b); g.color(0x6e4a30); if (d.ax === 'z') g.box((d.a + d.b) / 2, 2.17, d.c, L + 0.07, 0.07, WT + 0.06); else g.box(d.c, 2.17, (d.a + d.b) / 2, WT + 0.06, 0.07, L + 0.07);
-      if (d.exit) { g.color(0x8a5a36); if (d.ax === 'z') g.box((d.a + d.b) / 2, 1.06, d.c, L - 0.04, 2.1, 0.05); else g.box(d.c, 1.06, (d.a + d.b) / 2, 0.05, 2.1, L - 0.04);
+      if (d.exit && I.tent) { g.color(0x2f6a50); if (d.ax === 'z') g.box((d.a + d.b) / 2, 1.06, d.c, L - 0.04, 2.1, 0.04); else g.box(d.c, 1.06, (d.a + d.b) / 2, 0.04, 2.1, L - 0.04); g.color(0x24543f); for (const f of [-0.25, 0, 0.25]) { if (d.ax === 'z') g.box((d.a + d.b) / 2 + f * L, 1.06, d.c, 0.03, 2.08, 0.06); else g.box(d.c, 1.06, (d.a + d.b) / 2 + f * L, 0.06, 2.08, 0.03); } g.color(0xd8c89a).box(d.ax === 'z' ? (d.a + d.b) / 2 : d.c, 1.15, d.ax === 'z' ? d.c : (d.a + d.b) / 2, 0.09, 0.05, 0.09); // chodir eshigi — mato parda, burmalar, bog'ich
+        I.cols.push(d.ax === 'z' ? COL.addSeg(o[0] + d.a, o[2] + d.c, o[0] + d.b, o[2] + d.c, 0.08, o[1] - 0.5, o[1] + h) : COL.addSeg(o[0] + d.c, o[2] + d.a, o[0] + d.c, o[2] + d.b, 0.08, o[1] - 0.5, o[1] + h)); }
+      else if (d.exit) { g.color(0x8a5a36); if (d.ax === 'z') g.box((d.a + d.b) / 2, 1.06, d.c, L - 0.04, 2.1, 0.05); else g.box(d.c, 1.06, (d.a + d.b) / 2, 0.05, 2.1, L - 0.04);
         g.color(0x6a4228); for (const yy of [0.62, 1.5]) { if (d.ax === 'z') g.box((d.a + d.b) / 2, yy, d.c, L - 0.3, 0.6, 0.07); else g.box(d.c, yy, (d.a + d.b) / 2, 0.07, 0.6, L - 0.3); }
         g.color(0xd8b860); if (d.ax === 'z') g.box(d.b - 0.14, 1.0, d.c, 0.05, 0.05, 0.12); else g.box(d.c, 1.0, d.b - 0.14, 0.12, 0.05, 0.05);
         I.cols.push(d.ax === 'z' ? COL.addSeg(o[0] + d.a, o[2] + d.c, o[0] + d.b, o[2] + d.c, 0.08, o[1] - 0.5, o[1] + h) : COL.addSeg(o[0] + d.c, o[2] + d.a, o[0] + d.c, o[2] + d.b, 0.08, o[1] - 0.5, o[1] + h)); } }
@@ -142,7 +144,7 @@ export function initInterior(game) {
       if (tile) { for (let x = r.x0 + 0.4; x < r.x1 - 0.05; x += 0.4) g.color(dk).box(x, 0.002, (r.z0 + r.z1) / 2, 0.012, 0.004, r.z1 - r.z0); for (let z = r.z0 + 0.4; z < r.z1 - 0.05; z += 0.4) g.color(dk).box((r.x0 + r.x1) / 2, 0.002, z, r.x1 - r.x0, 0.004, 0.012); }
       else for (let x = r.x0 + 0.2; x < r.x1 - 0.05; x += 0.2) g.color(dk).box(x, 0.002, (r.z0 + r.z1) / 2, 0.01, 0.004, r.z1 - r.z0); }
     g.color(ceilC).box((X0 + X1) / 2, h + 0.05, (Z0 + Z1) / 2, X1 - X0 + 0.3, 0.1, Z1 - Z0 + 0.3);
-    I.box = [X0, Z0, X1, Z1];
+    I.box = [X0, Z0, X1, Z1]; if (!I.h) I.h = h; // shift balandligi (sakrash cheklovi, kamera)
   };
   // mebel qo'yish: mahalliy (x, z, yaw) — fn(g, gl) mebelni chizadi; col — to'qnashuv qutisi [yarim x, yarim z] (mebel koordinatasida)
   const putF = (I, g, gl, x, z, yaw, fn, col, o) => { g.push().translate(x, 0, z).rotY(yaw); gl.push().translate(x, 0, z).rotY(yaw); fn(g, gl); g.pop(); gl.pop();
@@ -150,7 +152,7 @@ export function initInterior(game) {
       const A = P(-hx, -hz), B = P(hx, -hz), C = P(hx, hz), D = P(-hx, hz); for (const [p, q] of [[A, B], [B, C], [C, D], [D, A]]) I.cols.push(COL.addSeg(p[0], p[1], q[0], q[1], 0.05, o[1] - 0.5, y1)); } };
   const spot = (I, k, x, z, yaw, extra) => { const o = I.o; const sp = Object.assign({ k, x: o[0] + x, z: o[2] + z, lx: x, lz: z, yaw, r: 1.25 }, extra); I.spots.push(sp); return sp; };
 
-  const clearI = (I) => { for (const c of I.cols) c.dead = true; I.cols = []; I.spots = []; I.lampsW = []; while (I.grp.children.length) { const m = I.grp.children.pop(); m.geometry && m.geometry.dispose(); } if (I.patch) { const k = T.patches.indexOf(I.patch); if (k >= 0) T.patches.splice(k, 1); I.patch = null; } };
+  const clearI = (I) => { for (const c of I.cols) COL.drop(c); /* katak ro'yxatlaridan ham chiqadi — har qayta qurishda to'siqlar to'planib qolmasin */ I.cols = []; I.spots = []; I.lampsW = []; while (I.grp.children.length) { const m = I.grp.children.pop(); m.geometry && m.geometry.dispose(); } if (I.patch) { const k = T.patches.indexOf(I.patch); if (k >= 0) T.patches.splice(k, 1); I.patch = null; } };
   const finish = (I, g, gw, gl, lamps, gain = 1) => {
     const o = I.o; const m1 = mesh(g, matIn, I.grp); bake(m1.geometry, lamps.map((L) => [o[0] + L[0], L[1], o[2] + L[2], L[3]]).concat(I.lampsW.map((w) => [w[0], w[1] - o[1], w[2], 0.25])), o[1], gain);
     mesh(gw, matWin, I.grp); mesh(gl, matLamp, I.grp);
@@ -168,6 +170,7 @@ export function initInterior(game) {
     const L = tr ? Object.assign({}, LV[lvl], TRAD_IN) : LV[lvl], g = newGB(901 + lvl, o), gw = newGB(902, o), gl = newGB(903, o); I.curtain = tr ? 0xb8322e : [0xc84a3a, 0xc84a3a, 0x3d74a6, 0x8a5a36, 0x6a8a5a][lvl]; I.h = L.h;
     const lamps = []; let rooms, doors;
     const wood = tr ? 0x7a4a2a : lvl >= 3 ? 0x6e4a30 : 0x8a5a36, fab = tr ? 0x1f8a86 : [0x3a6ea8, 0x7a4e2e, 0x3d74a6, 0x5a6a7a, 0xd8d0c4][lvl];
+    I.tent = !!L.tent;
     if (L.tent) {
       rooms = [{ t: 'all', x0: -1.9, z0: -1.9, x1: 1.9, z1: 1.9, floor: L.floor }]; doors = [{ ax: 'z', c: -1.9, a: -0.5, b: 0.5, exit: 1 }];
       buildShell(I, g, gw, gl, rooms, doors, L.h, L.wall, L.ceil, o);
@@ -261,6 +264,7 @@ export function initInterior(game) {
     if (IN.homeFurnish && !L.tent) IN.homeFurnish(I, g, gw, gl, lamps, lvl, L, rooms); // qo'shimcha xona jihozlari, oshxona yangilanishi (uy2.js)
     I.rooms = rooms; I.doors = doors;
     finish(I, g, gw, gl, lamps, lvl === 0 ? 0.92 : 1.02);
+    if (IN.onBuilt) IN.onBuilt(I, lamps, lvl === 0 ? 0.92 : 1.02); // uy3.js: ichki eshik tabaqalari (alohida, ochilib-yopiladi)
     I.grp.visible = IN.inside === 'home';
   };
 
@@ -311,20 +315,20 @@ export function initInterior(game) {
   const fadeFlash = () => { const f = game.ui && game.ui.fade; if (!f) return; f.style.opacity = 1; setTimeout(() => { f.style.opacity = 0; }, 260); };
   IN.enter = (kind, ret) => {
     if (kind === 'home' && (H.lvl !== game.state.home.lvl || H.sty !== ((game.state.home.style | 0) === 1 && game.state.home.lvl >= 2 ? 1 : 0))) buildHome(game.state.home.lvl);
-    const I = kind === 'home' ? H : kind === 'shop' ? S : IN.X[kind]; fadeFlash();
-    IN.ret = ret || [pl.p[0], pl.p[2], pl.yaw + Math.PI]; IN.inside = kind; for (const J of [H, S, ...Object.values(IN.X)]) J.grp.visible = J === I;
+    const I = kind === 'home' ? H : kind === 'shop' ? S : IN.X[kind]; fadeFlash(); { const J = cur(); if (J) J.lit = IN.lights; }
+    IN.ret = ret || [pl.p[0], pl.p[2], pl.yaw + Math.PI]; IN.inside = kind; IN.lights = I.lit !== false; // chiroq holati har ichki makonniki alohida (uyda o'chirilgan chiroq do'konni qorong'i qilmaydi) for (const J of [H, S, ...Object.values(IN.X)]) J.grp.visible = J === I;
     pl.place(I.o[0] + I.entry[0], I.o[2] + I.entry[1], I.entry[2]); pl.sit = false; pl.emote = null;
     shopkeeper.root.visible = kind === 'shop'; if (kind === 'shop') { shopkeeper.root.position.set(S.keeper[0], S.keeper[1], S.keeper[2]); shopkeeper.root.rotation.y = Math.PI; }
     tvMesh.visible = kind === 'home' && !!H.tv; if (H.tv) { tvMesh.position.set(H.tv[0], H.tv[1], H.tv[2] + 0.034); tvMesh.rotation.y = 0; }
     game.cam.snap(); IN.camP = null; if (mini()) mini().style.visibility = 'hidden';
-    game.audio.sfx('click');
+    game.audio.sfx('door');
   };
   IN.exit = () => {
     if (!IN.inside) return; const r = IN.ret; fadeFlash();
-    const I = cur(); I.grp.visible = false; shopkeeper.root.visible = false; tvMesh.visible = false; IN.inside = null; IN.tvOn = false; pl.sit = false; pl.emote = null;
+    const I = cur(); I.lit = IN.lights; I.grp.visible = false; shopkeeper.root.visible = false; tvMesh.visible = false; IN.inside = null; IN.tvOn = false; pl.sit = false; pl.emote = null;
     pl.place(r[0], r[1], r[2]); pl.p[1] = T.ground(r[0], r[1], T.gridHeight(r[0], r[1]) + 3).y;
     game.camera.near = 1.2; game.camera.updateProjectionMatrix(); game.cam.snap(); if (mini()) mini().style.visibility = '';
-    game.audio.sfx('click');
+    game.audio.sfx('door');
   };
   IN.cur = cur;
   IN.roomAt = (x, z) => { const I = cur(); if (!I) return null; const lx = x - I.o[0], lz = z - I.o[2]; for (let i = 0; i < I.rooms.length; i++) { const r = I.rooms[i]; if (lx >= r.x0 - 0.05 && lx <= r.x1 + 0.05 && lz >= r.z0 - 0.05 && lz <= r.z1 + 0.05) return i; } return null; };
@@ -334,7 +338,7 @@ export function initInterior(game) {
   const _c = new THREE.Color(), camT = new THREE.Vector3(), camW = new THREE.Vector3(), look = new THREE.Vector3();
   IN.update = (dt) => {
     const I = cur(); if (!I) return;
-    const night = game.sky.night, lit = IN.lights;
+    I.lit = IN.lights; const night = game.sky.night, lit = IN.lights;
     const k = lit ? 1.0 : 0.62 - 0.5 * night; matIn.color.setScalar(k); matLamp.color.setScalar(lit ? 1.35 : 0.3);
     _c.setRGB(1.2 - 0.95 * night, 1.35 - 1.0 * night, 1.6 - 0.9 * night); matWin.color.copy(_c);
     if (IN.inside === 'home' && tvMesh.visible) { if (IN.tvOn) { IN.tvT = (IN.tvT || 0) + dt; if ((IN.tvA = (IN.tvA || 0) + dt) > 0.08) { IN.tvA = 0; drawTV(IN.tvT); } matTV.color.setScalar(1.6); } else matTV.color.setScalar(0.04); }
@@ -352,12 +356,13 @@ export function initInterior(game) {
     const m = 0.24, x0 = o[0] + r.x0 + m, x1 = o[0] + r.x1 - m, z0 = o[2] + r.z0 + m, z1 = o[2] + r.z1 - m, yTop = o[1] + I.h - 0.22;
     camW.set(clamp(pl.p[0] - Math.sin(a) * dist, x0, x1), clamp(hy + up, o[1] + 0.4, yTop), clamp(pl.p[2] - Math.cos(a) * dist, z0, z1));
     if (Math.hypot(camW.x - camT.x, camW.z - camT.z) < 1.15) { let best = null, bd = 0; for (const [cx, cz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const d = Math.hypot(cx - camT.x, cz - camT.z); if (d > bd) { bd = d; best = [cx, cz]; } } camW.set(best[0], yTop - 0.1, best[1]); }
-    if (!IN.camP || IN.camRoom !== ri) { IN.camP = camW.clone(); IN.camRoom = ri; } else IN.camP.lerp(camW, Math.min(1, dt * 6));
+    if (!IN.camP) { IN.camP = camW.clone(); IN.camRoom = ri; }
+    else { if (IN.camRoom !== ri) { IN.camP.set(clamp(IN.camP.x, x0, x1), clamp(IN.camP.y, o[1] + 0.4, yTop), clamp(IN.camP.z, z0, z1)); IN.camRoom = ri; } IN.camP.lerp(camW, Math.min(1, dt * 6)); } // xona almashganda kamera sakramaydi: oldingi joyi yangi xona ichiga siqiladi va silliq suriladi (ikkala nuqta ham xona ichida — devordan o'tmaydi)
     cam.position.copy(IN.camP); look.copy(camT); look.y -= lying ? 0.1 : 0.15; cam.lookAt(look);
     if (cam.near !== 0.08) { cam.near = 0.08; cam.updateProjectionMatrix(); }
   };
   IN.shopkeeper = shopkeeper;
   IN.F = F;
-  IN.lib = { buildShell, putF, spot, finish, newGB, clearI }; // boshqa ichki makonlarni shu qurollar bilan quriladi
+  IN.lib = { buildShell, putF, spot, finish, newGB, clearI, bake, matIn }; // boshqa ichki makonlarni shu qurollar bilan quriladi
   return IN;
 }

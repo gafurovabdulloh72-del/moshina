@@ -122,7 +122,7 @@ export function buildHome(scene, site, P) {
     door(0, 0, zf, villa ? 1.8 : 1.5, 2.25, false);
     if (fl > 1 && o.balcony) door(0, fh + 0.16, zf, 1.6, 2.2, true);
     // zinapoya: poldan old tomondagi yergacha
-    { const gF = gnd(0, zf + 1.0); if (gF < -0.06) { const n = Math.max(1, Math.round(-gF / 0.17)), st = -gF / n; g.color(o.sill); for (let i = 0; i < n; i++) { const top = -i * st, z = zf + 0.25 + i * 0.34; g.box(0, (top + gF - 0.3) / 2, z, 2.3 - i * 0.04, top - gF + 0.3, i ? 0.36 : 0.5); } } }
+    let stp = null; { const gF = gnd(0, zf + 1.0); if (gF < -0.06) { stp = { zf, gF, n: Math.max(1, Math.round(-gF / 0.17)) }; const n = Math.max(1, Math.round(-gF / 0.17)), st = -gF / n; g.color(o.sill); for (let i = 0; i < n; i++) { const top = -i * st, z = zf + 0.25 + i * 0.34; g.box(0, (top + gF - 0.3) / 2, z, 2.3 - i * 0.04, top - gF + 0.3, i ? 0.36 : 0.5); } } }
     // ustunlar (ayvon/balkon tayanchlari): yerga tosh asos, ustun, bosh
     const post = (x, z, y1, white) => {
       const gy = gnd(x, z); posts.push([x, z]);
@@ -179,7 +179,7 @@ export function buildHome(scene, site, P) {
     // tarnov quvurlari (old burchaklarda, yergacha)
     if (!o.carved) { g.color(gut); for (const sx of [-1, 1]) { const x = sx * (w / 2 + 0.16), z = zf + 0.16, b = gnd(x, z) + 0.05; g.box(x, (y0 + b) / 2, z, 0.1, y0 - b, 0.1); g.box(x, b + 0.04, z + 0.14, 0.1, 0.08, 0.3); } }
     if (o.chimney) { const cx = w * 0.28, cz = -d * 0.16, yr = roofY(cz); g.color(PAL.stoneD).box(cx, yr + 0.5, cz, 0.7, 1.9, 0.7); g.color(0x5a5650).box(cx, yr + 1.5, cz, 0.86, 0.12, 0.86); const p = BK.wpt(g, cx, yr + 1.6, cz); BK.CHIMNEYS.push({ x: p[0], y: p[1], z: p[2], ph: BK.hashP(p[0], p[2], 4) * 100 }); }
-    return { hx: w / 2 + 0.3, hz: d / 2 + 0.3, top: y0 + 3, posts, front: zf + (o.ayvon || o.balcony || 0) };
+    return { hx: w / 2 + 0.3, hz: d / 2 + 0.3, top: y0 + 3, posts, front: zf + (o.ayvon || o.balcony || 0), stp };
   };
 
   const FX = 17, FZ = 15, GATE = 2.6;
@@ -199,18 +199,24 @@ export function buildHome(scene, site, P) {
     seg(cols, x1, z1, x2, z2, h + 0.1, 0.28);
   };
   // darvoza: ikki katta ustun, tepasida kichik tom, ichkariga ochilgan ikki tabaqa
+  const GATE_LEAVES = [], GATE_SHUT = [], gates = {}, balc = {}, stepsAt = {}; // darvoza tabaqalari (daraja qurilayotganda yig'iladi), balkon va zinapoya o'lchamlari (uy3.js)
+  // qurilgan daraja guruhiga darvoza tabaqalarini qo'shadi: har tabaqa — oshiq nuqtasida aylanadigan guruh
+  const attachGate = (grp, key) => { if (!GATE_LEAVES.length) return; const leaves = GATE_LEAVES.splice(0).map((q) => { const m = new THREE.Mesh(q.lg.build(), MAT.flat); m.castShadow = true; m.receiveShadow = true; const piv = new THREE.Group(), p = W(q.x, q.z); piv.position.set(p[0], P.y + q.y, p[1]); piv.rotation.y = yaw; const hinge = new THREE.Group(); hinge.add(m); piv.add(hinge); grp.add(piv); return { sx: q.sx, hinge, open: q.open }; });
+    const c = W(0, FZ); gates[key] = { leaves, shut: GATE_SHUT.splice(0)[0], x: c[0], z: c[1], k: 1 }; };
   const gate = (g, cols, st) => {
     const hL = hy(-GATE - 0.35, FZ), hR = hy(GATE + 0.35, FZ), top = Math.max(hL, hR) + 3.0;
     for (const sx of [-1, 1]) on(g, sx * (GATE + 0.35), FZ, 0, (q) => { const y = hy(sx * (GATE + 0.35), FZ), H2 = top - y; q.color(st.wood ? PAL.woodD : st.plinth).box(0, (H2 - 0.5) / 2, 0, 0.7, H2 + 0.5, 0.7); q.color(st.wood ? PAL.wood : st.cap).box(0, H2 + 0.06, 0, 0.84, 0.12, 0.84); });
     g.push().translate(0, top, FZ); g.color(st.wood ? PAL.woodD : st.cap).box(0, 0.12, 0, GATE * 2 + 1.4, 0.24, 0.5); slab(g, 0, -0.75, 0, 0.3, 0.75, GATE * 2 + 1.9, 0.12, st.roof, st.rib); slab(g, 0, 0.75, 0, 0.3, 0.75, GATE * 2 + 1.9, 0.12, st.roof, st.rib); g.pop();
-    // tabaqalar: ochiq holatda (90°), ichkariga
+    // tabaqalar: alohida jism (uy3.js ochadi-yopadi), oshig'i ustun yonida; mahalliy: oshiqdan ichkariga (-z) — ochiq holat
     for (const sx of [-1, 1]) {
-      const x = sx * (GATE - 0.05), z0 = FZ - 0.3, z1 = FZ - 0.3 - GATE, [, hiL] = span(x, (z0 + z1) / 2, 0.1, GATE / 2), y = hiL + 0.08, gh = 2.1;
-      g.push().translate(x, y, (z0 + z1) / 2); g.color(st.leaf).box(0, gh / 2, 0, 0.08, gh, GATE - 0.08); g.color(st.leafD);
+      const x = sx * (GATE - 0.05), z0 = FZ - 0.3, z1 = FZ - 0.3 - GATE, [, hiL] = span(x, (z0 + z1) / 2, 0.1, GATE / 2), [, hiC] = span(sx * GATE / 2, z0, GATE / 2, 0.1), y = Math.max(hiL, hiC) + 0.08, gh = 2.1;
+      const lg = new GB(5100 + sx); lg.jit = 0.02; GATE_LEAVES.push({ sx, x, z: z0, y, lg, x2: sx * 0.05, z1 }); const g0 = g; g = lg; // eslatma: quyida g — tabaqa quruvchisi
+      g.push().translate(0, 0, -GATE / 2); g.color(st.leaf).box(0, gh / 2, 0, 0.08, gh, GATE - 0.08); g.color(st.leafD);
       g.box(0, gh / 2, 0, 0.1, gh, 0.08); for (const zz of [-1, 1]) g.box(0, gh / 2, zz * (GATE / 2 - 0.06), 0.1, gh, 0.1); g.box(0, gh - 0.05, 0, 0.1, 0.1, GATE - 0.08); g.box(0, 0.05, 0, 0.1, 0.1, GATE - 0.08); g.box(0, gh * 0.62, 0, 0.1, 0.07, GATE - 0.08);
       for (const zz of [-1, 1]) for (const yy of [0.32, 0.82]) g.box(0, gh * yy, zz * GATE / 4, 0.11, 0.42, GATE / 2 - 0.4);
-      g.pop(); seg(cols, x, z0, x, z1, 2.1, 0.12);
+      g.pop(); g = g0; seg(cols, x, z0, x, z1, 2.1, 0.12); GATE_LEAVES[GATE_LEAVES.length - 1].open = cols[cols.length - 1];
     }
+    seg(GATE_SHUT, -GATE + 0.05, FZ - 0.3, GATE - 0.05, FZ - 0.3, 2.1, 0.12); // yopiq darvoza to'sig'i (uy3.js yoqadi)
   };
   // poliz jo'yagi: yog'och hoshiyali ko'tarma tuproq, ikki egat
   const bed = (g, bx, bz) => {
@@ -299,6 +305,7 @@ export function buildHome(scene, site, P) {
       q.color(PAL.stoneD).box(1.9, 4.1, -1.2, 0.8, 2.6, 0.8); q.color(0x5a5650).box(1.9, 5.45, -1.2, 0.95, 0.12, 0.95);
     });
     { const c = W(1.9, -4.4); BK.CHIMNEYS.push({ x: c[0], y: P.y + base + 5.6, z: c[1], ph: 31, lv: 1 }); }
+    stepsAt[1] = { deck: 1, base, g1: hy(0, 0.4) - base }; // kulba ayvonchasi: taxta pol (pad markazi -3.2 → mahalliy z -0.6..1.4), zinachalar (uy3.js — yurish mumkin)
     box(cols, 0, -3.2, 3.1, 2.6, 6); on(g, -5.6, -3, 0, (q) => BK.logPile(q, 0, 0, 0, 3)); circ(cols, -5.6, -3, 1.2, 1.4); on(g, 4.6, 2.2, -1.2, (q) => BK.bench(q, 0, 0, 0)); dogHouse(g, gl); circ(cols, 8.8, 0.6, 0.8, 1.2);
     tiles(g, -0.7, 2.2, 0.7, FZ + 0.4, 0.7, [0xa8916e, 0x9e8866, 0xb09a78], 0x8a7a5e, 0.1);
     light(1, 0, base - hy(0, 0.2) + 2.3, 1.4, 0xffb070, 0.2);
@@ -312,6 +319,7 @@ export function buildHome(scene, site, P) {
   const mkHouse = (lv, seed, o, hz, st) => {
     const [g, gl] = mkGB(seed), cols = []; let r; const c0 = BK.CHIMNEYS.length, l0 = BK.LAMPS.length;
     const base = pad(g, gl, 0, hz, 0, o.w / 2 + 0.16, o.d / 2 + 0.16, 0.5, (q, ql, gnd) => { r = house(q, ql, o, gnd); });
+    if (o.balcony) balc[lv] = { hz, w: o.w, d: o.d, fh: o.fh || 3.1, bd: o.balcony, base, roof: !!o.balRoof }; stepsAt[lv] = r.stp ? Object.assign({ hz, base }, r.stp) : null;
     box(cols, 0, hz, r.hx, r.hz, r.top + 3); for (const [x, z] of r.posts) circ(cols, x, hz + z, 0.24, 3);
     const front = hz + r.front + 0.35;
     tiles(g, -o.w / 2 - 0.3, hz + o.d / 2 + 0.3, o.w / 2 + 0.3, front, 0.8, st.tile, st.grout); // ayvon/balkon osti — plitka
@@ -323,10 +331,10 @@ export function buildHome(scene, site, P) {
   const TRAD = { roof: 'flat', chimney: false, carved: true, wall: 0xdcc39a, band: 0xc9ab80, roofC: 0xb89468, rib: 0x8a6a44, trim: 0x1f9a96, shutter: 0x1f9a96, door: 0x1c8c8a, doorD: 0x14706e, sill: 0xc4a77c, fascia: 0x6e4a30, post: 0x8a5a36, postD: 0x5e3a22, slabC: 0xc9ab80, rail: 0x7a4e2e };
   ST.trad = { h: 2.3, plinth: 0xb8996c, wall: 0xd7b98c, cap: 0xc2a072, roof: 0xb08a5e, rib: 0x8a6a44, leaf: 0x1f9a96, leafD: 0x14706e, tile: [0xc9a878, 0xbf9e6e, 0xd2b282], grout: 0x9a8058 };
   const mkLevels = (sty) => { const out = [], sd = sty ? 100 : 0, S = (o) => (sty ? Object.assign({}, o, TRAD, { villa: false, balRoof: o.balRoof }) : o), lt0 = lights.length;
-  { const h = mkHouse(2, 721 + sd, S({ w: 9, d: 7, fl: 1, fh: 3.1, roof: 'gable', chimney: true, ayvon: 2.4, wall: 0xeedfc4, roofC: PAL.roof[0], rib: 0x8e3a28, trim: 0x3d74a6, shutter: 0x3d74a6, door: 0x8a5a36, doorD: 0x6a4228, sill: 0xb9b2a4, band: 0xe2d2b4, fascia: 0x6e4a30, post: 0x8a5a36, postD: 0x6e4a30 }), -5.2, sty ? ST.trad : ST.wood); tagLv(h.c0, h.l0, 2, sty); out.push({ grp: finish(h.g, h.gl), cols: h.cols }); }
+  { const h = mkHouse(2, 721 + sd, S({ w: 9, d: 7, fl: 1, fh: 3.1, roof: 'gable', chimney: true, ayvon: 2.4, wall: 0xeedfc4, roofC: PAL.roof[0], rib: 0x8e3a28, trim: 0x3d74a6, shutter: 0x3d74a6, door: 0x8a5a36, doorD: 0x6a4228, sill: 0xb9b2a4, band: 0xe2d2b4, fascia: 0x6e4a30, post: 0x8a5a36, postD: 0x6e4a30 }), -5.2, sty ? ST.trad : ST.wood); tagLv(h.c0, h.l0, 2, sty); const grp2 = finish(h.g, h.gl); attachGate(grp2, sty + ':2'); out.push({ grp: grp2, cols: h.cols }); }
   { const h = mkHouse(3, 731 + sd, S({ w: 10.5, d: 8, fl: 2, fh: 3.0, roof: 'gable', balcony: 2.0, balRoof: true, chimney: true, wall: 0xf3e7d0, roofC: 0x8e3b2e, rib: 0x6e2a22, trim: 0x7a4e2e, door: 0x7a4a2a, doorD: 0x5a3420, sill: 0xb9b2a4, band: 0xe6d6ba, fascia: 0x5a3a24, post: 0x7a4e2e, postD: 0x5a3a24, slabC: 0xd8cfc0, rail: 0x6e4a30 }), -6.4, sty ? ST.trad : ST.stone);
     for (const [x, z] of [[-3.4, 13.4], [3.4, 13.4]]) { on(h.g, x, z, 0, (q) => BK.lampPost(q, h.gl, 0, 0)); circ(h.cols, x, z, 0.15, 4); light(3, x + 0.7, 3.8, z, 0xffb070, 0.28, null, sty); }
-    tagLv(h.c0, h.l0, 3, sty); out.push({ grp: finish(h.g, h.gl), cols: h.cols }); }
+    tagLv(h.c0, h.l0, 3, sty); const grp3 = finish(h.g, h.gl); attachGate(grp3, sty + ':3'); out.push({ grp: grp3, cols: h.cols }); }
   { const h = mkHouse(4, 741 + sd, S({ w: 14, d: 9, fl: 2, fh: 3.2, roof: 'hip', balcony: 2.2, villa: true, chimney: true, wall: 0xfaf6ee, roofC: 0x3a6ea8, trim: 0xe4ded2, door: 0x8a5a36, doorD: 0x6a4228, sill: 0xd8d2c6, band: 0xece6da, fascia: 0xece6da, post: 0xf4f0e8, postD: 0xdcd6ca, slabC: 0xe8e2d6, rail: 0xf2eee6 }), -7, sty ? ST.trad : ST.villa), g = h.g, gl = h.gl;
     pad(g, gl, -12, -9.6, Math.PI / 2, 3.2, 3.5, 0.5, (q, ql, gnd) => house(q, ql, S({ w: 6, d: 6.6, fl: 1, fh: 3.2, roof: 'hip', villa: true, wall: 0xfaf6ee, roofC: 0x3a6ea8, trim: 0xe4ded2, door: 0x8a5a36, doorD: 0x6a4228, sill: 0xd8d2c6, band: 0xece6da, fascia: 0xece6da }), gnd)); box(h.cols, -12, -9.6, 3.6, 3.3, 7);
     // hovuz: tosh supa (yer ostiga kiradi), suv, narvon, shezlong
@@ -335,7 +343,7 @@ export function buildHome(scene, site, P) {
     on(g, 8.2, -6, 0, (q) => { q.color(0xf2ead8).box(0, 0.32, 0, 0.7, 0.1, 1.9); q.box(0, 0.6, -0.8, 0.7, 0.5, 0.1, { oz: 0.25 }); q.color(PAL.metalD); for (const sx of [-1, 1]) for (const sz of [-1, 1]) q.box(sx * 0.3, 0.14, sz * 0.8, 0.05, 0.28, 0.05); q.color(0xe2572f).box(0, 0.4, 0.2, 0.62, 0.06, 1.1); });
     for (const [x, z] of [[-3.4, 13.4], [3.4, 13.4], [-3.4, 6], [3.4, 6]]) { on(g, x, z, 0, (q) => BK.lampPost(q, gl, 0, 0)); circ(h.cols, x, z, 0.15, 4); light(4, x + 0.7, 3.8, z, 0xffb070, 0.28, null, sty); }
     for (const [x, z] of [[15.2, -12.6], [-15.5, 12.8], [15.6, 2.5]]) on(g, x, z, 0, (q) => BK.tree(q, 0, 0, 0.9, 0x2f7a52, 1));
-    tagLv(h.c0, h.l0, 4, sty); const grp4 = finish(g, gl); out.push({ grp: grp4, cols: h.cols });
+    tagLv(h.c0, h.l0, 4, sty); const grp4 = finish(g, gl); attachGate(grp4, sty + ':4'); out.push({ grp: grp4, cols: h.cols });
     // hovuz suvi: to'lqinlanadigan yuza (osmon aksi bilan)
     { const ws = waterSurface(5.4, 6.4), q = W(12.3, -4.4); ws.position.set(q[0], P.y + pb - 0.08, q[1]); ws.rotation.y = yaw; grp4.add(ws); } }
     for (let i = lt0; i < lights.length; i++) if (lights[i].sty == null) lights[i].sty = sty; // uslub bo'yicha yoqiladi
@@ -374,7 +382,7 @@ export function buildHome(scene, site, P) {
     for (let i = 0; i <= n; i++) { const lz = FZ + 0.3 + (d - FZ + 1.5) * i / n, a = W(-2.2, lz), b = W(2.2, lz); const row = [[a[0], T.gridHeight(a[0], a[1]) + 0.07, a[1]], [b[0], T.gridHeight(b[0], b[1]) + 0.07, b[1]]]; if (prev) g.quad(prev[0], row[0], row[1], prev[1]); prev = row; }
     const m = new THREE.Mesh(g.build(), MAT.flat); m.receiveShadow = true; scene.add(m); }
   const api = {
-    x: P.x, z: P.z, y: P.y, yaw, W, lvl: -1, levels, alt, decor, waterFx,
+    x: P.x, z: P.z, y: P.y, yaw, W, hy, lvl: -1, levels, alt, decor, waterFx, gates, balc, stepsAt, FZ, GATE,
     door: W(0, 2.6), beds: BEDS.map(([x, z]) => W(x, z)), bedY, coop: W(13, -10.4), mail: W(3.5, FZ + 2.4), park: W(9.5, 21.5), parkYaw: yaw + Math.PI / 2, dog: W(8.8, 2.2), gate: W(0, FZ + 3),
     style: 0, // 0 — zamonaviy, 1 — an'anaviy hovli (2..4-darajada ko'rinadi; uslub.js)
     trad: () => api.style === 1 && api.lvl >= 2,
