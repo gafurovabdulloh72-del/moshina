@@ -335,7 +335,7 @@ export function initInterior(game) {
   IN.rebuildHome = (force) => { if (force || H.lvl !== game.state.home.lvl || H.sty !== ((game.state.home.style | 0) === 1 && game.state.home.lvl >= 2 ? 1 : 0)) buildHome(game.state.home.lvl); };
 
   // ---------- har kadr: yorug'lik, deraza rangi, TV, sotuvchi, yopiq joy kamerasi ----------
-  const _c = new THREE.Color(), camT = new THREE.Vector3(), camW = new THREE.Vector3(), look = new THREE.Vector3();
+  const _c = new THREE.Color(), camT = new THREE.Vector3(), camW = new THREE.Vector3(), look = new THREE.Vector3(), step = new THREE.Vector3();
   IN.update = (dt) => {
     const I = cur(); if (!I) return;
     I.lit = IN.lights; const night = game.sky.night, lit = IN.lights;
@@ -357,7 +357,7 @@ export function initInterior(game) {
     camW.set(clamp(pl.p[0] - Math.sin(a) * dist, x0, x1), clamp(hy + up, o[1] + 0.4, yTop), clamp(pl.p[2] - Math.cos(a) * dist, z0, z1));
     if (Math.hypot(camW.x - camT.x, camW.z - camT.z) < 1.15) { let best = null, bd = 0; for (const [cx, cz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const d = Math.hypot(cx - camT.x, cz - camT.z); if (d > bd) { bd = d; best = [cx, cz]; } } camW.set(best[0], yTop - 0.1, best[1]); }
     if (!IN.camP) { IN.camP = camW.clone(); IN.camRoom = ri; }
-    else { if (IN.camRoom !== ri) { IN.camP.set(clamp(IN.camP.x, x0, x1), clamp(IN.camP.y, o[1] + 0.4, yTop), clamp(IN.camP.z, z0, z1)); IN.camRoom = ri; } IN.camP.lerp(camW, Math.min(1, dt * 6)); } // xona almashganda kamera sakramaydi: oldingi joyi yangi xona ichiga siqiladi va silliq suriladi (ikkala nuqta ham xona ichida — devordan o'tmaydi)
+    else { IN.camRoom = ri; step.copy(camW).sub(IN.camP).multiplyScalar(Math.min(1, dt * 6)); const sl = step.length(), mx = Math.max(0.09, 18 * dt); if (sl > mx) step.multiplyScalar(mx / sl); IN.camP.add(step); } // xona almashganda kamera sakramaydi: har kadrdagi qadam cheklangan, yangi xonaga ~0.2 s da silliq o'tadi // xona almashganda kamera sakramaydi: oldingi joyi yangi xona ichiga siqiladi va silliq suriladi (ikkala nuqta ham xona ichida — devordan o'tmaydi)
     cam.position.copy(IN.camP); look.copy(camT); look.y -= lying ? 0.1 : 0.15; cam.lookAt(look);
     if (cam.near !== 0.08) { cam.near = 0.08; cam.updateProjectionMatrix(); }
   };
