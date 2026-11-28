@@ -12,7 +12,7 @@ import { barItems, codeOf } from './controls.js';
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const stars = (n, max = 3) => `<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(max - n)}</i></span>`;
 const TYPE = { del: 'Yetkazish', frag: "Mo'rt yuk", taxi: "Yo'lovchi", col: "Yig'ish", multi: 'Pochta', race: 'Poyga', drift: 'Drift', smash: 'Sindirish', radar: 'Radar', jump: 'Sakrash' };
-const WHY = { time: 'Vaqt tugadi', cargo: 'Yuk sindi', comfort: "Yo'lovchi tushib ketdi", wreck: 'Transport ishdan chiqdi', sunk: 'Suvga botdingiz', slow: 'Bronza vaqtiga yetmadi', low: "Ochko yetarli bo'lmadi", left: 'Maydonni tark etdingiz' };
+const WHY = { time: 'Vaqt tugadi', cargo: 'Yuk sindi', comfort: "Yo'lovchi tushib ketdi", wreck: 'Transport ishdan chiqdi', sunk: 'Suvga botdingiz', slow: 'Bronza vaqtiga yetmadi', low: "Ochko yetarli bo'lmadi", left: 'Maydonni tark etdingiz', tezlik: 'Belgigacha 60 km/soat tezlikka chiqolmadingiz', chiziq: "To'xtash chizig'idan o'tib ketdingiz", park: "Belgilangan joydan tashqarida to'xtadingiz", urilish: 'Turgan mashinaga urilib ketdingiz' };
 const VICON = { velo: '🚲', skuter: '🛵', kart: '🏎', moto: '🏍', kvadro: '🛺', xetch: '🚗', traktor: '🚜', sedan: '🚘', pikap: '🛻', jip: '🚙', furgon: '🚐', bagi: '🏜', ralli: '🏁', yuk: '🚚', avtobus: '🚌', kupe: '🚗', otochar: '🚒', muskul: '💪', limuzin: '🎩', monstr: '👹', super: '⚡', bolid: '🏎', tuktuk: '🛺', kabriolet: '🕶', sportmoto: '🏍' };
 const BAR_ICON = { M: '🗺', I: '🎒', Tab: '📘', C: '🎥', P: '📷', O: '🌐', 4: '📱', 6: '📅', U: '💬', 5: '🎙', Esc: '☰' }; // yuqori qator: sensorli ekranda ikonka-plitkalar
 const MPX = 0.25; // xarita: 1 m = 0.25 px (1600 px)
@@ -142,7 +142,7 @@ export class UI {
     const np = g.nearPoint && !(g.nearPoint.kind === 'board' && foot && g.live.ctxD < 1.2) ? g.nearPoint : null;
     if (g.damage.wrecked && !foot) pr = '<kbd>T</kbd> Evakuator chaqirish (ustaxonaga)';
     else if (np && np.kind === 'home') pr = '<kbd>E</kbd> Uyga kirish';
-    else if (np && !a) pr = np.kind === 'board' ? "<kbd>E</kbd> E'lonlar taxtasi" : '<kbd>E</kbd> Ustaxona va transport saloni';
+    else if (np && !a) pr = np.kind === 'board' ? "<kbd>E</kbd> E'lonlar taxtasi" : np.kind === 'maktab' ? '<kbd>E</kbd> Avtomaktab — imtihonlar' : '<kbd>E</kbd> Ustaxona va transport saloni';
     else if (np && a && np.kind === 'garage') pr = '<kbd>E</kbd> Ustaxona';
     else pr = g.live.prompt || '';
     // katta tugma: yozuv [X] bilan boshlansa — bosiladi (shu klavisha kodi), aks holda faqat ma'lumot
@@ -179,7 +179,7 @@ export class UI {
     const dot = (x, z, r, f, s) => { c.beginPath(); c.arc(x, z, r / sc, 0, 6.283); c.fillStyle = f; c.fill(); if (s) { c.lineWidth = 2.5 / sc; c.strokeStyle = s; c.stroke(); } };
     if (g.routePts) { c.beginPath(); const rp = g.routePts; c.moveTo(px, pz); for (let i = 0; i < rp.length; i += 2) c.lineTo(rp[i][0], rp[i][1]); if (g.way) c.lineTo(g.way.x, g.way.z); c.strokeStyle = '#35e0ff'; c.lineWidth = 7 / sc; c.lineJoin = 'round'; c.globalAlpha = 0.85; c.stroke(); c.globalAlpha = 1; }
     const a = g.act;
-    if (!a || a.def.type !== 'race') for (const p of g.points) { if (Math.abs(p.x - px) > vr || Math.abs(p.z - pz) > vr || p.kind === 'home') continue; dot(p.x, p.z, 9, p.kind === 'board' ? '#ffc83a' : '#4fb0ff', '#141824'); }
+    if (!a || a.def.type !== 'race') for (const p of g.points) { if (Math.abs(p.x - px) > vr || Math.abs(p.z - pz) > vr || p.kind === 'home') continue; dot(p.x, p.z, 9, p.kind === 'board' ? '#ffc83a' : p.kind === 'maktab' ? '#58d6b0' : '#4fb0ff', '#141824'); }
     for (const q of g.acts.acts) { if (q.cat !== 'radar' && q.cat !== 'jump') continue; if (Math.abs(q.x - px) > vr || Math.abs(q.z - pz) > vr) continue; dot(q.x, q.z, 5.5, q.cat === 'radar' ? '#ff6a55' : '#b07cff', '#fff'); }
     for (const k2 of g.pick.kits) if (k2.cd <= 0 && Math.abs(k2.x - px) < vr && Math.abs(k2.z - pz) < vr) dot(k2.x, k2.z, 4.5, '#fff', '#e03a2a');
     for (const d of g.live.dots) if (Math.abs(d[0] - px) < vr && Math.abs(d[1] - pz) < vr) dot(d[0], d[1], d[3] ? 10 : 6, d[2], d[3] ? '#fff' : '#141824');
@@ -442,7 +442,8 @@ export class UI {
     const stamps = g.stamps(), np = Object.keys(g.site.places).length;
     w.innerHTML = `<h1>Sayohat pasporti <small>${g.level()}-daraja · ${g.levelName()}</small></h1><p class="sub">Har bir manzildagi 3 ta buyurtmani bajaring — muhr oling. 10 ta muhr «KATTA SAFAR» poygasini ochadi.</p>
       <div>${Object.keys(stamps).map((id) => `<div class="stamp ${stamps[id] ? 'on' : ''}"><b>${stamps[id] ? '✔' : st.places[id] ? '○' : '?'}</b>${st.places[id] ? g.site.places[id].name : 'Noma\'lum'}</div>`).join('')}</div>
-      <div class="grid2" style="margin-top:14px"><div><h4 style="margin:6px 0">Chellenjlar</h4>${[['job', 'Buyurtmalar'], ['race', 'Poygalar'], ['zone', 'Drift va sindirish'], ['radar', 'Tezlik radarlari'], ['jump', 'Tramplinlar']].map(([c, n]) => { const [a, b] = cat(c); return `<div class="stat"><span>${n}</span><b>★ ${a}/${b}</b></div>`; }).join('')}
+      <div class="grid2" style="margin-top:14px"><div><h4 style="margin:6px 0">Chellenjlar</h4>${[['job', 'Buyurtmalar'], ['race', 'Poygalar'], ['zone', 'Drift va sindirish'], ['radar', 'Tezlik radarlari'], ['jump', 'Tramplinlar'], ['maktab', 'Avtomaktab imtihonlari']].map(([c, n]) => { const [a, b] = cat(c); return `<div class="stat"><span>${n}</span><b>★ ${a}/${b}</b></div>`; }).join('')}
+      <div class="stat"><span>🪪 Haydovchilik guvohnomasi</span><b>${st.maktab && st.maktab.lic ? '✔ olingan' : g.maktab ? g.maktab.passed() + '/5 imtihon' : '—'}</b></div>
       <div class="stat"><span>Tangalar</span><b>${st.coins.length}/${g.coinTotal}</b></div><div class="stat"><span>Yashirin sandiqlar</span><b>${st.chests.length}/${g.chestTotal}</b></div><div class="stat"><span>Ochilgan manzillar</span><b>${Object.keys(st.places).filter((k) => g.site.places[k]).length}/${np}</b></div><div class="stat"><span>Transportlar</span><b>${st.veh.own.length}/${VEHICLES.length}</b></div></div>
       <div><h4 style="margin:6px 0">Statistika</h4><div class="stat"><span>Bosib o'tilgan yo'l</span><b>${(st.stats.dist / 1000).toFixed(1)} km</b></div><div class="stat"><span>Eng yuqori tezlik</span><b>${st.stats.top} km/soat</b></div><div class="stat"><span>Eng uzun sakrash</span><b>${st.stats.jump} m</b></div><div class="stat"><span>Drift ochkolari</span><b>${som(st.stats.drift)}</b></div><div class="stat"><span>Sindirilgan buyumlar</span><b>${st.stats.smashed}</b></div><div class="stat"><span>Avariyalar</span><b>${st.stats.crashes}</b></div><div class="stat"><span>Yaxshilik ochkosi</span><b>❤ ${Math.floor(st.karma)}</b></div><div class="stat"><span>O'yin vaqti</span><b>${Math.floor(st.stats.time / 3600)} soat ${Math.floor(st.stats.time / 60) % 60} daq</b></div></div></div>`;
   }
@@ -452,7 +453,7 @@ export class UI {
     const grid = el('div', 'mapgrid'); w.appendChild(grid); // joylashuv style.css'da (telefonda bitta ustun: xarita katta, izoh pastda)
     const cv = el('canvas'); cv.id = 'mapc'; cv.width = cv.height = 1200; grid.appendChild(cv);
     const side = el('div'); grid.appendChild(side);
-    side.innerHTML = `<div class="legend"><div><i style="background:#ffc83a"></i>E'lonlar taxtasi</div><div><i style="background:#4fb0ff"></i>Ustaxona va salon</div><div><i style="background:#5fd38a"></i>Mening uyim</div><div><i style="background:#ff6a55"></i>Tezlik radari</div><div><i style="background:#b07cff"></i>Tramplin</div><div><i style="background:#ffe14a"></i>Yo'lovchi kutmoqda</div><div><i style="background:#ff8a3a"></i>Mening bayrog'im</div><div><i style="background:#35d6c8"></i>Qayiq ijarasi</div><div><i style="background:#c58bff"></i>Deltaplan</div><div><i style="background:#35e0ff"></i>GPS marshruti</div></div><div id="mapinfo" style="margin-top:12px"></div>`;
+    side.innerHTML = `<div class="legend"><div><i style="background:#ffc83a"></i>E'lonlar taxtasi</div><div><i style="background:#4fb0ff"></i>Ustaxona va salon</div><div><i style="background:#5fd38a"></i>Mening uyim</div><div><i style="background:#ff6a55"></i>Tezlik radari</div><div><i style="background:#b07cff"></i>Tramplin</div><div><i style="background:#ffe14a"></i>Yo'lovchi kutmoqda</div><div><i style="background:#ff8a3a"></i>Mening bayrog'im</div><div><i style="background:#58d6b0"></i>Avtomaktab</div><div><i style="background:#35d6c8"></i>Qayiq ijarasi</div><div><i style="background:#c58bff"></i>Deltaplan</div><div><i style="background:#35e0ff"></i>GPS marshruti</div></div><div id="mapinfo" style="margin-top:12px"></div>`;
     const info = side.querySelector('#mapinfo');
     const c = cv.getContext('2d'), S = 1200, k = S / T.SIZE, P = (v) => (v + T.HALF) * k;
     const draw = () => {
@@ -460,7 +461,7 @@ export class UI {
       const dot = (x, z, r, f, s2) => { c.beginPath(); c.arc(P(x), P(z), r, 0, 6.283); c.fillStyle = f; c.fill(); if (s2) { c.lineWidth = 2; c.strokeStyle = s2; c.stroke(); } };
       if (g.routePts) { c.beginPath(); g.routePts.forEach((q, i) => (i ? c.lineTo(P(q[0]), P(q[1])) : c.moveTo(P(q[0]), P(q[1])))); c.strokeStyle = '#35e0ff'; c.lineWidth = 4; c.stroke(); }
       for (const q of g.acts.acts) if (q.cat === 'radar' || q.cat === 'jump') dot(q.x, q.z, 4.5, q.cat === 'radar' ? '#ff6a55' : '#b07cff', (st.stars[q.id] || 0) >= 3 ? '#ffe14a' : '#fff');
-      for (const p of g.points) dot(p.x, p.z, p.kind === 'home' ? 9 : 6.5, p.kind === 'board' ? '#ffc83a' : p.kind === 'home' ? '#5fd38a' : '#4fb0ff', p.kind === 'home' ? '#fff' : '#141824');
+      for (const p of g.points) dot(p.x, p.z, p.kind === 'home' ? 9 : 6.5, p.kind === 'board' ? '#ffc83a' : p.kind === 'home' ? '#5fd38a' : p.kind === 'maktab' ? '#58d6b0' : '#4fb0ff', p.kind === 'home' ? '#fff' : '#141824');
       for (const q of g.live.dots) if (!q[3]) dot(q[0], q[1], 5, q[2], '#141824');
       c.font = '800 15px system-ui'; c.textAlign = 'center';
       // nomlar bir-birining ustiga tushmasin: band bo'lsa nuqta ostiga yoki yon tomonga suriladi

@@ -42,7 +42,7 @@ export const ACTIONS = [
   { key: 'T', codes: ['KeyT'], ok: (g) => g.damage.wrecked, bar: (g) => (g.player.onFoot ? null : 'Evakuator'), run: (g) => g.tow() },
   { key: 'E', codes: ['KeyE', 'Enter'], ok: (g) => !riding(g) && !wrestling(g), run: (g) => { // [E] — yaqindagi narsaga mos harakat (yozuvi pastdagi katta tugmada)
     const pt = g.nearPoint && !(g.nearPoint.kind === 'board' && g.player.onFoot && g.live.ctxD < 1.2) ? g.nearPoint : null, ui = g.ui; // yonidagi aniq harakat taxtadan ustun
-    if (pt && g.player.lock <= 0) { if (pt.kind === 'board') { if (!g.act) ui.open('board', pt.place); } else if (pt.kind === 'garage') ui.open('garage', pt); else if (pt.kind === 'home') { if (g.player.onFoot && g.hayot) g.hayot.enterHome(); else ui.open('home'); } }
+    if (pt && g.player.lock <= 0) { if (pt.kind === 'board') { if (!g.act) ui.open('board', pt.place); } else if (pt.kind === 'maktab') { if (!g.act) ui.open('maktab'); } else if (pt.kind === 'garage') ui.open('garage', pt); else if (pt.kind === 'home') { if (g.player.onFoot && g.hayot) g.hayot.enterHome(); else ui.open('home'); } }
     else g.live.useE(); } },
   { key: 'F', codes: ['KeyF'], ok: (g) => !counting(g) && !riding(g) && !wrestling(g), bar: (g) => (g.player.onFoot ? (near(g) ? 'Transportga chiqish' : null) : 'Tushish'), run: (g) => { if (g.player.onFoot) g.live.tryMount(); else g.live.dismount(); } },
   { key: 'F', codes: ['KeyF'], ok: (g) => riding(g), bar: (g) => (g.suv && g.suv.cur ? (g.suv.cur.kind === 'glide' ? null : 'Qayiqdan tushish') : 'Tushish'), run: (g) => (g.suv && g.suv.cur ? g.suv.off() : g.coop.rideOff()) }, // do'st mashinasidan / qayiqdan tushish

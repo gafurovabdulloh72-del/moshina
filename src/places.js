@@ -7,6 +7,7 @@ import * as COL from './colliders.js';
 import * as BK from './blocks.js';
 import { ROAD_RAMPS, edgePoint } from './acts.js';
 import { buildHome } from './home.js';
+import { MAKTAB, EXAMS } from './maktab.js';
 import { buildDetails, glowMat, withMask } from './details.js';
 import { makeRig, poseRig } from './rig.js';
 const { PAL } = BK;
@@ -81,6 +82,7 @@ export function buildPlaces(scene, game) {
     types: SM, total: () => Object.values(SM).reduce((a, s) => a + s.n, 0),
     hide(ref) { if (!ref.alive) return; ref.alive = false; dummy.position.set(0, -500, 0); dummy.scale.setScalar(0.001); dummy.updateMatrix(); const S = SM[ref.type]; S.im.setMatrixAt(ref.idx, dummy.matrix); S.im.instanceMatrix.needsUpdate = true; },
     restoreAll() { for (const k in SM) { const S = SM[k]; for (const r of S.items) { if (!r.alive) { r.alive = true; r.col.dead = false; dummy.position.set(r.x, r.y, r.z); dummy.rotation.set(0, r.yaw, 0); dummy.scale.setScalar(r.s); dummy.updateMatrix(); S.im.setMatrixAt(r.idx, dummy.matrix); } } S.im.instanceMatrix.needsUpdate = true; } },
+    show(ref) { if (ref.alive) return; ref.alive = true; ref.col.dead = false; dummy.position.set(ref.x, ref.y, ref.z); dummy.rotation.set(0, ref.yaw, 0); dummy.scale.setScalar(ref.s); dummy.updateMatrix(); const S = SM[ref.type]; S.im.setMatrixAt(ref.idx, dummy.matrix); S.im.instanceMatrix.needsUpdate = true; }, // bitta buyumni qaytarish (avtomaktab imtihon konuslari)
     add: smash,
   };
   const smashL = (st, type, lx, lz, yaw = 0, s = 1) => { const [x, z] = st.w(lx, lz); return smash(type, x, z, st.yaw + yaw, s); };
@@ -534,6 +536,57 @@ float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; 
     out.people = PEO;
     out.anim.push((dt) => { const c = game.camera && game.camera.position; if (!c) return; for (const o of PEO) { const d2 = (o.q.x - c.x) ** 2 + (o.q.z - c.z) ** 2, on = d2 < 150 * 150; o.rig.root.visible = on; if (on) poseRig(o.rig, o.anim, dt, 0); } }); }
   // ===== Hayotiy detallar: yo'l belgilari, ustunlar, simlar, chiroqlar, hovli jihozlari, tutun, bayroqlar =====
+  // ===== 16. Avtomaktab maydonchasi (aerodrom tekisligida, yo'ldan nari) =====
+  {
+    const L = MAKTAB, pA = P.aerodrom;
+    const p = { id: 'maktab', name: 'Avtomaktab', x: L.x, z: L.z, y: pA.y, r: 0 };
+    const st = new Site(p, 0, 1616);
+    const g = st.g, PY = 0.12; // maydon usti (mahalliy balandlik)
+    // asfalt plita: fizika uchun patch + sirt zonasi, ko'rinish uchun yupqa quti (uchish yo'lagi uslubida)
+    T.surfZones.push({ rect: true, x: p.x, z: p.z, hx: L.hx, hz: L.hz, surf: T.SURF.ASPHALT });
+    T.addPatch(p.x, p.z, Math.PI / 2, L.hx * 2, L.hz * 2, p.y + PY, p.y + PY, T.SURF.ASPHALT);
+    g.jit = 0.012; g.color(0x4e525b).box(0, PY / 2, 0, L.hx * 2, PY, L.hz * 2); g.jit = 0;
+    const MY = PY + 0.012; // chiziqlar balandligi
+    g.color(0xf0c030); g.box(0, MY, -(L.hz - 0.5), L.hx * 2, 0.02, 0.35); g.box(0, MY, L.hz - 0.5, L.hx * 2, 0.02, 0.35);
+    for (const sx of [-1, 1]) g.box(sx * (L.hx - 0.5), MY, 0, 0.35, 0.02, L.hz * 2);
+    const lx = (wx) => wx - p.x, lz = (wz) => wz - p.z; // jahon → mahalliy
+    // maydon ustidagi obyekt: tagi aynan plita ustida tursin
+    const putP = (mx, mz, yaw, fn) => st.put(mx, mz, yaw, fn, PY - st.gy(mx, mz));
+    // imtihon chizgilari va konuslari — MAKTAB/EXAMS rejasidan (maktab.js — yagona manba)
+    const cones = {};
+    for (const e of EXAMS) {
+      g.color(0xf6f6f2).box(lx(e.sx), MY, lz(e.sz), 0.35, 0.02, 5); // start chizig'i
+      if (e.cones) { cones[e.id] = e.cones.map((cn) => smash('cone', cn.x, cn.z)); g.color(0xf6f6f2); for (const cn of e.cones) g.box(lx(cn.x), MY, lz(cn.z) + cn.side * 2.6, 1.6, 0.02, 0.22); } // o'tish tomoni belgisi
+      if (e.fin != null) { g.color(0xf6f6f2); for (let k = -2; k <= 2; k++) g.box(lx(e.fin), MY, lz(e.sz) + k * 1.1, 0.5, 0.02, 0.55); } // marra shaxmat chizig'i
+      if (e.box) { const b = e.box; g.color(0xf6f6f2); g.box(lx(b.x), MY, lz(b.z) - b.hz, b.hx * 2, 0.02, 0.18); g.box(lx(b.x), MY, lz(b.z) + b.hz, b.hx * 2, 0.02, 0.18); for (const s2 of [-1, 1]) g.box(lx(b.x) + s2 * b.hx, MY, lz(b.z), 0.18, 0.02, b.hz * 2); g.color(0xf0c030).box(lx(b.x), MY, lz(b.z), 0.5, 0.02, 0.5); }
+      if (e.mark != null) { // sariq tezlik belgisi va qizil to'xtash chizig'i + ustunlar
+        g.color(0xf0c030).box(lx(e.mark), MY, lz(e.sz), 0.8, 0.02, 7);
+        g.color(0xd8392b).box(lx(e.line), MY, lz(e.sz), 0.5, 0.02, 7);
+        for (const s2 of [-1, 1]) for (const [mx2, hex] of [[e.mark, 0xf0c030], [e.line, 0xd8392b]]) putP(lx(mx2), lz(e.sz) + s2 * 4.4, 0, (g2) => { g2.color(0x4a4e58).box(0, 1.1, 0, 0.12, 2.2, 0.12); g2.color(hex).box(0, 2.0, 0, 0.56, 0.56, 0.08); });
+      }
+      if (e.slot) { const s3 = e.slot; g.color(0xf6f6f2); g.box(lx(s3.x) - s3.hx, MY, lz(s3.z), 0.16, 0.02, s3.hz * 2 + 0.3); g.box(lx(s3.x) + s3.hx, MY, lz(s3.z), 0.16, 0.02, s3.hz * 2 + 0.3); g.box(lx(s3.x), MY, lz(s3.z) + s3.hz, s3.hx * 2, 0.02, 0.16); }
+      if (e.cars) for (const [cx2, cz2] of e.cars) { // turgan o'quv mashinalari (statik)
+        putP(lx(cx2), lz(cz2), Math.PI / 2, (g2) => { const col = cx2 === e.cars[0][0] ? 0x2f7fd0 : 0x3f9a58;
+          g2.color(col).box(0, 0.62, 0, 1.75, 0.55, 4.3); g2.box(0, 1.08, -0.25, 1.55, 0.44, 2.1); g2.color(0x1b2733).box(0, 1.12, 0.85, 1.4, 0.3, 0.45); g2.color(0x202127); for (const wx of [-0.82, 0.82]) for (const wz of [-1.45, 1.45]) g2.box(wx, 0.3, wz, 0.24, 0.6, 0.62); g2.color(0xf2f2f2).box(0, 0.62, 2.16, 1.0, 0.18, 0.05); });
+        COL.addBox(cx2, cz2, 1.1, 2.3, 0, p.y - 1, p.y + 1.6);
+      }
+    }
+    // chekka belgi-ustunlar (qizil-oq) — maydon atrofida, o't ustida
+    for (let i = -5; i <= 5; i++) for (const sz of [-1, 1]) st.put(i * 21, sz * (L.hz + 1.6), 0, (g2) => { g2.color(0xd8392b).box(0, 0.55, 0, 0.14, 1.1, 0.14); g2.color(0xf6f6f2).box(0, 0.95, 0, 0.15, 0.3, 0.15); });
+    // ofis kulbasi (eshigi maydonga qaraydi) va peshtoq
+    putP(L.office[0], L.office[1], Math.PI, (g2, gl2) => {
+      g2.color(0xe8dfc8).box(0, 1.5, 0, 7, 3, 5); g2.color(PAL.woodD).box(0, 1.2, 2.56, 1.1, 2.4, 0.12);
+      gl2.color(PAL.win); for (const sx of [-2.2, 2.2]) gl2.box(sx, 1.9, 2.52, 1.2, 1.0, 0.08); gl2.box(-3.52, 1.9, 0, 0.08, 1.0, 1.6);
+      g2.color(PAL.red).box(0, 3.25, 0, 7.8, 0.5, 5.8); g2.box(0, 3.6, 0, 5.4, 0.35, 3.6); // yassi tom (garaj uslubida)
+      g2.color(0xf6f6f2).box(0, 4.1, 2.2, 5.8, 0.85, 0.2); // peshtoq taxtasi (yozuv details.js atlasidan)
+      g2.color(PAL.metalD).cyl(5, 0.06, 0.05, 3.8, 7.2); g2.color(0x58d6b0).box(0.8, 6.7, 0, 1.6, 0.9, 0.05); // bayroqcha
+    });
+    st.box(L.office[0], L.office[1], 3.7, 2.7, 0, 8); st.light(L.office[0], 3.4, L.office[1] + 3, 0xffd890, 1.1);
+    { const [sx2, sz2] = st.w(L.office[0], L.office[1] - 2.4); (out.signs = out.signs || []).push({ x: sx2, z: sz2, y: p.y + PY + 4.1, yaw: Math.PI, w: 5.4, h: 0.7, text: 'AVTOMAKTAB' }); }
+    st.finish(scene); for (const l of st.lights) out.lights.push(l);
+    out.maktab = { x: p.x, z: p.z, y: p.y + PY, cones };
+  }
+
   out.details = buildDetails(scene, game, out);
   return out;
 }
