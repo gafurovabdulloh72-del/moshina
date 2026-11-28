@@ -54,6 +54,12 @@ export const VEHICLES = [
     spec: S({ mass: 1400, len: 4.5, wid: 1.98, hgt: 1.15, clr: 0.115, com: 0.4, wx: 0.86, wzF: 1.34, wzR: 1.32, rF: 0.33, rR: 0.35, free: 0.26, travel: 0.17, sag: 0.06, power: 575000, top: 325, a0: 12.5, brake: 14, steer: 0.52, drive: 'awd', grip: 1.3, down: 3.4 }) },
   { id: 'bolid', name: 'Poyga bolidi', price: 35000, hex: 0xd8392b, cls: 'open', desc: "Orolning eng tez mashinasi. Faqat haqiqiy ustalar uchun.", eng: 1.8,
     spec: S({ mass: 760, len: 5.0, wid: 1.9, hgt: 1.0, clr: 0.095, com: 0.32, wx: 0.82, wzF: 1.75, wzR: 1.6, rF: 0.33, rR: 0.36, free: 0.22, travel: 0.13, sag: 0.045, power: 610000, top: 345, a0: 14, brake: 16, steer: 0.46, drive: 'rwd', grip: 1.42, down: 5.5 }) },
+  { id: 'tuktuk', name: 'Tuk-tuk', price: 1200, hex: 0xf0b83a, cls: 'open', desc: "Uch g'ildirakli yuk mototaksisi. Sekin, shovqinli va juda quvnoq.", eng: 1.8,
+    spec: S({ mass: 420, len: 2.6, wid: 1.3, hgt: 1.75, clr: 0.2, com: 0.55, wx: 0.52, wxF: 0.08, wzF: 0.95, wzR: 0.72, rF: 0.24, rR: 0.24, free: 0.26, travel: 0.18, sag: 0.07, power: 11000, top: 62, a0: 3.4, brake: 8, steer: 0.66, drive: 'rwd', grip: 0.98, down: 0 }) },
+  { id: 'kabriolet', name: 'Kabriolet', price: 8500, hex: 0x9fcfe8, cls: 'car', desc: "Usti ochiq retro mashina. Shamol sochingizda, quyosh yuzingizda.", eng: 0.95,
+    spec: S({ mass: 1180, len: 4.2, wid: 1.74, hgt: 1.32, clr: 0.16, com: 0.5, wx: 0.77, wzF: 1.32, wzR: 1.28, rF: 0.32, rR: 0.32, free: 0.32, travel: 0.22, sag: 0.08, power: 128000, top: 196, a0: 6.8, brake: 11.5, steer: 0.58, drive: 'rwd', grip: 1.07, down: 1.4 }) },
+  { id: 'sportmoto', name: 'Sport-moto', price: 20000, hex: 0x2fb5b0, cls: 'bike', desc: "Katta yo'l chinqirog'i: 285 km/soat. Jasurlar uchun ikki g'ildirak.", eng: 1.55,
+    spec: S({ mass: 235, len: 2.1, wid: 0.72, hgt: 1.28, clr: 0.22, com: 0.55, wx: 0.17, wzF: 0.72, wzR: 0.68, rF: 0.31, rR: 0.31, free: 0.22, travel: 0.14, sag: 0.055, power: 145000, top: 285, a0: 10.5, brake: 12, steer: 0.5, drive: 'rwd', grip: 1.16, down: 0.5, bike: true }) },
 ];
 export const vehById = Object.fromEntries(VEHICLES.map((v) => [v.id, v]));
 // Ko'rsatkichlar (0..1) — salon uchun
@@ -313,6 +319,10 @@ const STYLE = {
     roofY: 1.2, hoodY: 0.76, deckY: 0.84, tumble: 0.8, hoodX: 0.88, pF: 3.6, pR: 4.5, side: [1, 0.998, 0.99, 0.975], win: [[0.68, -0.82]], bl: true, doors: [0.66, -0.72], hoodPart: true, trunk: true, handles: [-0.55], twoSeat: false,
     head: [0.55, 0.9, 0.44, 0.58], roundLamp: true, tail: [0.15, 0.95, 0.58, 0.72], tailBar: true, grille: [0.86, 0.32, 0.6], chromeBar: true, plateR: 0.4, prof: 'sport', rim: 0xc8ccd2, wstyle: 'mesh', spokes: 5, ww: 0.24, exhaust: [{ x: 0.62, dual: true, r: 0.045 }],
     extra: (c) => { scoop(c); stripes(c, 0xf2f2ee); lipSpoiler(c, false); } },
+  kabriolet: { cowl: 0.8, rf: 0.42, rr: -0.98, top: [[2.1, 0.42], [2.02, 0.6, 0.1], [1.85, 0.66, 0.25], [0.8, 0.76, 0.15], [0.42, 1.08, 0.14], [0.3, 1.08], [0.24, 0.8, 0.06], [-0.98, 0.78, 0.1], [-1.5, 0.84, 0.12], [-2.1, 0.58]], belt: [[2.1, 0.56], [0.8, 0.72], [-2.1, 0.82]],
+    roofY: 1.08, hoodY: 0.76, deckY: 0.84, tumble: 0.78, hoodX: 0.86, pF: 3.0, pR: 4.0, win: [], open: (z, j) => z < 0.2 && z > -0.96 && j >= 9, doors: [0.76, -0.5], hoodPart: true, handles: [-0.25], seatY: 0.32, seatZ: -0.3, twoSeat: true, drvLean: -0.2, seatC: 0x7a3a28, mirC: 0xd0d4da,
+    head: [0.5, 0.9, 0.46, 0.6], roundLamp: true, tail: [0.55, 0.92, 0.6, 0.76], grille: [0.46, 0.3, 0.46], chromeBar: true, plateR: 0.42, rim: 0xd8dce2, wstyle: 'mesh', spokes: 6, exhaust: [{ x: 0.5, dual: true }],
+    extra: (c) => { cabrio(c); } },
   limuzin: { cowl: 2.25, rf: 1.62, rr: -2.2, deck: -2.85, top: [[3.7, 0.46], [3.62, 0.66, 0.1], [3.4, 0.72, 0.3], [2.25, 0.82, 0.15], [1.62, 1.31, 0.4], [-2.2, 1.31, 0.42], [-2.85, 0.9, 0.12], [-3.58, 0.88, 0.12], [-3.7, 0.64]], belt: [[3.7, 0.6], [2.25, 0.78], [-3.7, 0.88]],
     roofY: 1.31, hoodY: 0.82, deckY: 0.9, tumble: 0.8, hoodX: 0.86, step: 0.11, win: [[2.23, 1.02], [0.94, -0.45], [-0.53, -1.98]], bl: true, bpBlack: true, doors: [2.2, 0.98, -0.49, -2.0], hoodPart: true, trunk: true, handles: [1.3, -0.8], fin: true, seatC: 0x8a6a4a,
     head: [0.5, 0.9, 0.5, 0.64], tail: [0.5, 0.95, 0.66, 0.8], tailBar: true, grille: [0.48, 0.36, 0.52], chromeBar: true, plateR: 0.62, rim: 0xdfe3e8, wstyle: 'mesh', spokes: 6, exhaust: [{ x: 0.55, dual: true }] },
@@ -398,6 +408,19 @@ function stripes(c, col) {
     if (o.deck) topPatch(body, T, x, x + 0.1, -hl + 0.14, o.deck - 0.08, 1, 3, 0.006);
   }
   B.parts.stripe = [st, 'front', 26];
+}
+// Kabriolet: xrom old oyna romi, yig'ilgan yumshoq tom, xrom yon chiziq
+function cabrio(c) {
+  const { B, body, W, Y, o } = c, T = B.trim;
+  // old oyna romi (xrom): tepa chekka + ikki yon ustun
+  T.mat(CHROME, 0.15, 1);
+  const zt = o.rf + 0.03, pts = []; for (let k = 0; k <= 8; k++) { const x = -W * 0.84 + (2 * W * 0.84 * k) / 8; pts.push([x, body.topY(Math.abs(x), zt) + 0.012, zt]); } T.tube(pts, 0.022, 6);
+  for (const sd of [1, -1]) { const xb = body.halfW(o.cowl - 0.03, Y(o.belt[1][1])) * 0.97; T.tube([[sd * xb, Y(o.belt[1][1]) + 0.01, o.cowl - 0.03], [sd * W * 0.84, body.topY(W * 0.84, zt) + 0.01, zt]], 0.02, 6); }
+  // yig'ilgan yumshoq tom (o'rindiqlar ortida) — qora charm g'ilof
+  T.mat(0x2a241c, 0.95, 0).rbox(0, Y(0.84), -1.16, W * 1.58, 0.15, 0.44, 0.06, 2, { tz: 0.8 });
+  T.mat(0x1d1812, 0.9, 0); for (const dz of [-0.14, 0, 0.14]) T.rbox(0, Y(0.915), -1.16 + dz, W * 1.6, 0.014, 0.05, 0.006, 1);
+  // xrom yon chiziq (retro belbog')
+  T.mat(CHROME, 0.12, 1); for (const sd of [1, -1]) sidePatch(body, T, sd, -1.7, 1.6, Y(0.5), Y(0.535), 8, 1, 0.008);
 }
 // Ralli: tom havo olgichi, qanot, loy tutgichlar, fara bloki, chiziqlar
 function rally(c) {
@@ -686,6 +709,41 @@ function genOpen(v) {
     B.wheels.push({ r: s.rF, w: 0.2, x: s.wx, z: s.wzF, src: [0], front: true, o: { prof: 'off', rim: 0x33353c, style: 'y', spokes: 4 } }, { r: s.rF, w: 0.2, x: -s.wx, z: s.wzF, src: [1], front: true, o: { prof: 'off', rim: 0x33353c, style: 'y', spokes: 4 } }, { r: s.rR, w: 0.34, x: s.wx, z: -s.wzR, src: [2], o: { prof: 'off', rim: 0x33353c, style: 'y', spokes: 4 } }, { r: s.rR, w: 0.34, x: -s.wx, z: -s.wzR, src: [3], o: { prof: 'off', rim: 0x33353c, style: 'y', spokes: 4 } });
     B.rider = { hip: [0.25, Y(0.32), -0.36], lean: -0.14, hand: [0.17, Y(0.72), 0.24], foot: [0.18, Y(0.22), 0.7], knee: 0.18, helmet: 0xf0b83a, shirt: 0x2f7fd0 };
     B.rider.x = 0.25; B.rider.hip[0] = 0;
+  } else if (id === 'tuktuk') {
+    // uch g'ildirakli mototaksi: old qalqon + bitta old g'ildirak (vilkada), soyabonli kabina, orqada yuk bortlari
+    const zF = s.wzF, zR = -s.wzR, fork = (B.fork = new VB(73, 0));
+    T.mat(0x1b1c20, 0.8, 0).rbox(0, Y(0.12), 0.08, 1.08, 0.06, 1.54, 0.02, 1); // pol
+    P.push().translate(0, Y(0.55), zF - 0.3).rotX(-0.18); P.rbox(0, 0, 0, 0.8, 0.8, 0.1, 0.05, 2, { tx: 0.8 }); P.pop(); // old qalqon
+    P.blob(1, 2, { cx: 0, cy: Y(0.92), cz: zF - 0.37, sx: 0.4, sy: 0.1, sz: 0.18, shade: 0 }); // panel tepasi
+    // old oyna romi + shisha
+    T.mat(0x121316, 0.5, 0.2); T.tube([[-0.37, Y(0.98), zF - 0.42], [-0.37, Y(1.46), zF - 0.56], [0.37, Y(1.46), zF - 0.56], [0.37, Y(0.98), zF - 0.42]], 0.018, 6);
+    B.glass.qF([-0.34, Y(1.0), zF - 0.435], [0.34, Y(1.0), zF - 0.435], [0.34, Y(1.44), zF - 0.565], [-0.34, Y(1.44), zF - 0.565], [0, 0.28, 0.96]);
+    // soyabon tom va tirgaklar
+    P.rbox(0, Y(1.55), -0.22, 0.98, 0.06, 1.52, 0.03, 2, { tz: 0.85 });
+    T.mat(0x2a2c30, 0.4, 0.6); for (const sd of [1, -1]) { T.rod([sd * 0.37, Y(1.45), zF - 0.55], [sd * 0.44, Y(1.53), 0.46], 0.016, 0.016, 5); T.rod([sd * 0.44, Y(0.66), -0.56], [sd * 0.44, Y(1.53), -0.9], 0.018, 0.018, 5); }
+    // kabina orqa paneli va o'rindiq
+    P.rbox(0, Y(0.68), -0.52, 0.96, 0.74, 0.06, 0.03, 1);
+    T.mat(0x7a3a28, 0.9, 0).rbox(0, Y(0.52), -0.22, 0.82, 0.12, 0.44, 0.04, 1); T.push().translate(0, Y(0.72), -0.44).rotX(-0.15); T.rbox(0, 0.1, 0, 0.82, 0.5, 0.1, 0.04, 1); T.pop();
+    // yuk bortlari (orqa): pol + uch devor, yog'och panjara chiziqlari
+    T.mat(0x1b1c20, 0.8, 0).rbox(0, Y(0.44), -0.92, 1.06, 0.05, 0.66, 0.02, 1);
+    for (const sd of [1, -1]) P.rbox(sd * 0.52, Y(0.6), -0.92, 0.04, 0.3, 0.66, 0.015, 1); P.rbox(0, Y(0.6), -1.23, 1.06, 0.3, 0.04, 0.015, 1);
+    T.mat(0x8a6a44, 0.7, 0); for (const sd of [1, -1]) for (let i = 0; i < 2; i++) T.rbox(sd * 0.545, Y(0.52 + i * 0.14), -0.92, 0.012, 0.03, 0.6, 0.005, 1);
+    // rul (mototsikl uslubida) va asboblar
+    T.mat(0x121316, 0.5, 0.2); T.rod([0, Y(0.72), 0.62], [0, Y(1.04), 0.5], 0.02, 0.02, 6); T.tube([[-0.3, Y(1.06), 0.48], [-0.12, Y(1.04), 0.52], [0.12, Y(1.04), 0.52], [0.3, Y(1.06), 0.48]], 0.016, 6);
+    T.mat(0x111214, 0.8, 0); for (const sd of [1, -1]) T.rod([sd * 0.24, Y(1.055), 0.49], [sd * 0.33, Y(1.065), 0.47], 0.02, 0.02, 6);
+    // bitta old g'ildirak vilkasi + qanot (burilganda birga buriladi)
+    fork.mat(0xb0b4bc, 0.3, 0.9); for (const sd of [1, -1]) fork.rod([sd * 0.06, axF, zF], [sd * 0.05, axF + 0.34, zF - 0.1], 0.018, 0.018, 6);
+    fork.color(0xffffff); fork.rbox(0, axF + s.rF + 0.05, zF - 0.02, 0.15, 0.05, 0.38, 0.02, 2, { tz: 0.7 });
+    // chiroqlar: bitta yumaloq fara, orqa chiroqlar, burilish belgilari
+    T.mat(0x24262b, 0.2, 0.8); T.push().translate(0, Y(0.92), zF - 0.2); T.prismZ(12, 0.1, 0.05); T.pop();
+    B.head.push().translate(0, Y(0.92), zF - 0.17); B.head.prismZ(12, 0.085, 0.01); B.head.pop(); B.lampY = Y(0.92);
+    B.tail.rbox(0.42, Y(0.56), -1.255, 0.1, 0.07, 0.015, 0.008, 1); B.tail.rbox(-0.42, Y(0.56), -1.255, 0.1, 0.07, 0.015, 0.008, 1);
+    B.sigL.rbox(0.36, Y(0.74), zF - 0.33, 0.07, 0.05, 0.015, 0.008, 1); B.sigR.rbox(-0.36, Y(0.74), zF - 0.33, 0.07, 0.05, 0.015, 0.008, 1);
+    // egzoz (o'ng pastda)
+    T.mat(0x9aa0a8, 0.2, 0.9).tube([[0.2, Y(0.2), -0.4], [0.3, Y(0.22), -0.9], [0.3, Y(0.24), -1.1]], 0.035, 7, { cap: true });
+    const wo2 = { thin: 0.08, rim: 0x2a2c32, style: 'cast', spokes: 4, disc: 0.07 };
+    B.wheels.push({ r: s.rF, w: 0.1, x: 0, z: zF, src: [0, 1], front: true, o: wo2 }, { r: s.rR, w: 0.11, x: s.wx, z: zR, src: [2], o: wo2 }, { r: s.rR, w: 0.11, x: -s.wx, z: zR, src: [3], o: wo2 });
+    B.rider = { hip: [0, Y(0.64), -0.18], lean: 0.1, hand: [0.27, Y(1.06), 0.48], foot: [0.14, Y(0.2), 0.5], knee: 0.2, shirt: 0x2f7fd0, pants: 0x2a2d36 };
   } else { // bolid
     const W0 = 0.44, plan = (z) => { const t = (z + 1.95) / 4.45; if (z > 0.95) return 0.06 + (0.22 - 0.06) * Math.pow(Math.max(0, (hl - 0.05 - z) / (hl - 0.05 - 0.95)), 0.7); if (z > 0.1) return 0.22 + (0.32 - 0.22) * (0.95 - z) / 0.85; if (z > -1.2) return 0.32 - 0.08 * Math.max(0, (-0.4 - z) / 0.8); return Math.max(0, 0.24 - 0.2 * Math.pow((-1.2 - z) / 0.8, 1.5)); void t; void W0; };
     const D = { hl, zf: hl - 0.05, zr: -2.0, W: 0.32, planFn: plan, top: [[hl - 0.05, Y(0.12)], [hl - 0.4, Y(0.2), 0.2], [0.95, Y(0.4), 0.4], [0.35, Y(0.5), 0.2], [-0.15, Y(0.5)], [-0.5, Y(0.78), 0.2], [-1.0, Y(0.72), 0.4], [-1.9, Y(0.42), 0.2], [-2.0, Y(0.3)]],
@@ -745,6 +803,33 @@ function genBike(v) {
     const wo = { thin: 0.07, rim: 0xd8dce4, style: 'cast', spokes: 5, disc: 0.1 };
     B.wheels.push({ r: s.rF, w: 0.1, x: 0, z: zF, src: [0, 1], o: wo }, { r: s.rR, w: 0.11, x: 0, z: zR, src: [2, 3], o: wo });
     B.rider = { hip: [0, Y(0.74), zR + 0.38], lean: 0.08, hand: [0.27, Y(1.04), zF - 0.44], foot: [0.1, Y(0.14), 0.2], knee: 0.12, shirt: 0xf2f2ee, helmet: 0xf0b83a };
+  } else if (id === 'sportmoto') {
+    // sport-moto: to'liq obtekatel, past klip-on rul, ko'tarilgan dum, o'rindiq ostidagi egzoz
+    T.mat(0x2e3036, 0.45, 0.65).rbox(0, ax + 0.14, 0.04, 0.24, 0.3, 0.44, 0.05, 2); // dvigatel bloki
+    T.mat(0x9aa0a8, 0.15, 1); for (const sd of [1, -1]) T.tube([[sd * 0.07, ax + 0.14, 0.26], [sd * 0.1, ax - 0.05, 0.08], [sd * 0.1, ax + 0.04, zR + 0.2]], 0.028, 8); // kollektor
+    P.blob(1, 2, { cx: 0, cy: ax + 0.52, cz: 0.26, sx: 0.16, sy: 0.13, sz: 0.4, shade: 0 }); // bak
+    P.blob(1, 2, { cx: 0, cy: ax + 0.54, cz: zF - 0.08, sx: 0.17, sy: 0.15, sz: 0.3, shade: 0 }); // burun obtekateli
+    for (const sd of [1, -1]) { P.push().translate(sd * 0.155, ax + 0.26, 0.26).rotZ(sd * 0.22); P.rbox(0, 0, 0, 0.03, 0.4, 0.74, 0.015, 1, { tz: 0.7 }); P.pop(); } // yon panellar
+    P.push().translate(0, ax + 0.1, 0.3).rotX(0.04); P.rbox(0, 0, 0, 0.3, 0.12, 0.72, 0.05, 2, { tx: 0.7 }); P.pop(); // qorin paneli
+    P.push().translate(0, ax + 0.64, -0.5).rotX(-0.22); P.rbox(0, 0, 0, 0.2, 0.08, 0.5, 0.03, 2, { tx: 0.6, tz: 0.5 }); P.pop(); // ko'tarilgan dum
+    T.mat(0x121316, 0.7, 0).rbox(0, ax + 0.56, -0.16, 0.22, 0.05, 0.34, 0.02, 2, { tx: 0.8 }); // o'rindiq
+    // shisha tumshuq oynasi (tutun rang)
+    T.mat(0x1a2a3a, 0.05, 0.3); T.push().translate(0, ax + 0.72, zF - 0.3).rotX(-0.5); T.rbox(0, 0, 0, 0.26, 0.2, 0.014, 0.02, 1, { tx: 0.65 }); T.pop();
+    // mayatnik (orqa vilka) va monoamortizator
+    T.mat(0x2a2c30, 0.4, 0.7); for (const sd of [1, -1]) T.rod([sd * 0.07, ax + 0.06, -0.1], [sd * 0.07, ax, zR], 0.028, 0.024, 6);
+    T.mat(0xe2b030, 0.4, 0.4).rod([0, ax + 0.42, -0.2], [0, ax + 0.04, zR + 0.2], 0.024, 0.024, 6);
+    // oldingi vilka va klip-on rul (past)
+    fork.mat(0xd0d4da, 0.15, 1); for (const sd of [1, -1]) fork.rod([sd * 0.08, ax, zF], [sd * 0.075, ax + 0.34, zF - 0.14], 0.022, 0.022, 8);
+    fork.mat(0x1d1e22, 0.35, 0.6); for (const sd of [1, -1]) fork.rod([sd * 0.075, ax + 0.34, zF - 0.14], [sd * 0.073, ax + 0.56, zF - 0.23], 0.027, 0.027, 8); fork.rbox(0, ax + 0.55, zF - 0.23, 0.2, 0.035, 0.08, 0.015, 1);
+    fork.color(0xffffff); fork.rbox(0, ax + s.rF + 0.03, zF - 0.02, 0.13, 0.035, 0.34, 0.02, 2, { tz: 0.7 });
+    fork.mat(0x1d1e22, 0.3, 0.6); for (const sd of [1, -1]) { fork.tube([[sd * 0.1, ax + 0.56, zF - 0.24], [sd * 0.26, ax + 0.56, zF - 0.3]], 0.013, 6); fork.mat(0x101113, 0.8, 0).rod([sd * 0.2, ax + 0.56, zF - 0.28], [sd * 0.27, ax + 0.56, zF - 0.305], 0.019, 0.019, 6); fork.mat(0x1d1e22, 0.3, 0.6); }
+    // egzoz o'rindiq ostidan (ikki uchlik)
+    T.mat(0xc8ccd2, 0.15, 1); for (const sd of [1, -1]) T.tube([[sd * 0.06, ax + 0.42, -0.5], [sd * 0.07, ax + 0.48, -0.78]], 0.032, 8, { cap: true });
+    B.head.push().translate(0, ax + 0.56, zF - 0.1); B.head.prismZ(12, 0.06, 0.01); B.head.pop();
+    B.tail.rbox(0, ax + 0.72, -0.78, 0.1, 0.03, 0.015, 0.008, 1); B.lampY = ax + 0.56;
+    const wo = { thin: 0.09, rim: 0x16171a, style: 'cast', spokes: 5, disc: 0.16 };
+    B.wheels.push({ r: s.rF, w: 0.12, x: 0, z: zF, src: [0, 1], o: wo }, { r: s.rR, w: 0.18, x: 0, z: zR, src: [2, 3], o: Object.assign({}, wo, { disc: 0.12 }) });
+    B.rider = { hip: [0, ax + 0.6, -0.3], lean: 0.95, hand: [0.24, ax + 0.58, zF - 0.28], foot: [0.15, ax + 0.08, -0.2], knee: 0.17, shirt: 0x17181c, pants: 0x1d1e24, helmet: 0x2fb5b0 };
   } else { // mototsikl
     T.mat(0x2e3036, 0.45, 0.65).rbox(0, ax + 0.12, 0.02, 0.26, 0.32, 0.46, 0.05, 2); T.mat(0x8a8e96, 0.3, 0.85); for (let i = 0; i < 6; i++) T.rbox(0, ax + 0.32 + i * 0.03, 0.12, 0.24, 0.012, 0.18, 0.004, 1);
     T.mat(0x9aa0a8, 0.15, 1); for (const sd of [1, -1]) T.tube([[sd * 0.08, ax + 0.2, 0.25], [sd * 0.12, ax - 0.05, 0.2], [sd * 0.14, ax - 0.04, -0.2], [sd * 0.16, ax + 0.06, zR - 0.1]], 0.026, 8);

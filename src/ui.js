@@ -13,7 +13,7 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 const stars = (n, max = 3) => `<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(max - n)}</i></span>`;
 const TYPE = { del: 'Yetkazish', frag: "Mo'rt yuk", taxi: "Yo'lovchi", col: "Yig'ish", multi: 'Pochta', race: 'Poyga', drift: 'Drift', smash: 'Sindirish', radar: 'Radar', jump: 'Sakrash' };
 const WHY = { time: 'Vaqt tugadi', cargo: 'Yuk sindi', comfort: "Yo'lovchi tushib ketdi", wreck: 'Transport ishdan chiqdi', sunk: 'Suvga botdingiz', slow: 'Bronza vaqtiga yetmadi', low: "Ochko yetarli bo'lmadi", left: 'Maydonni tark etdingiz' };
-const VICON = { velo: '🚲', skuter: '🛵', kart: '🏎', moto: '🏍', kvadro: '🛺', xetch: '🚗', traktor: '🚜', sedan: '🚘', pikap: '🛻', jip: '🚙', furgon: '🚐', bagi: '🏜', ralli: '🏁', yuk: '🚚', avtobus: '🚌', kupe: '🚗', otochar: '🚒', muskul: '💪', limuzin: '🎩', monstr: '👹', super: '⚡', bolid: '🏎' };
+const VICON = { velo: '🚲', skuter: '🛵', kart: '🏎', moto: '🏍', kvadro: '🛺', xetch: '🚗', traktor: '🚜', sedan: '🚘', pikap: '🛻', jip: '🚙', furgon: '🚐', bagi: '🏜', ralli: '🏁', yuk: '🚚', avtobus: '🚌', kupe: '🚗', otochar: '🚒', muskul: '💪', limuzin: '🎩', monstr: '👹', super: '⚡', bolid: '🏎', tuktuk: '🛺', kabriolet: '🕶', sportmoto: '🏍' };
 const BAR_ICON = { M: '🗺', I: '🎒', Tab: '📘', C: '🎥', P: '📷', O: '🌐', 4: '📱', 6: '📅', U: '💬', 5: '🎙', Esc: '☰' }; // yuqori qator: sensorli ekranda ikonka-plitkalar
 const MPX = 0.25; // xarita: 1 m = 0.25 px (1600 px)
 const som = (n) => Math.round(n).toLocaleString('ru-RU');

@@ -100,6 +100,7 @@ export function initGame(game) {
     if (keep) { car.place(x, z, yaw); game.prevP = car.p.slice(); }
     if (game.cam) game.cam.snap();
   };
+  game.VEHICLES = VEHICLES; game.vehById = vehById; // sinovlar va ilgaklar uchun
   game.buyVehicle = (id) => { const v = vehById[id]; if (!v || st.veh.own.includes(id) || st.money < v.price) return false; addMoney(-v.price, 'Transport: ' + v.name); st.veh.own.push(id); game.audio.sfx('win'); game.banner('Yangi transport!', v.name, 'gold'); game.save(); return true; };
   game.setPaint = (id) => { const p = PAINTS.find((q) => q.id === id); if (p) { st.paint = id; st.veh.paint[st.veh.cur] = id; game.carModel.paintMat.color.setHex(p.hex); } };
   game.setVehicle(st.veh.cur, false);
