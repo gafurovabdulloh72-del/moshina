@@ -84,12 +84,15 @@ export class Car {
     const nitro = !!inp.nitro && drive > 0 && !this.bike;
     this.nitroOn = nitro;
     // Rul: me'yorlangan (-1..1). Markazga qaytish tezlikka bog'liq (o'z-o'zidan to'g'rilanish)
-    const sMax = this.steerMax / Math.sqrt(1 + (av / 13) * (av / 13));
+    const sMax = this.steerMax / Math.sqrt(1 + (av / 16) * (av / 16)); // avval /13: katta tezlikda rul o'ta qisqarib, burilishga ulgurmay qolardi — endi ~20% jonliroq (barqarorlik yordami sirpanishdan saqlaydi)
     const tgt = clamp(inp.steer || 0, -1, 1);
     const back = Math.abs(tgt) < Math.abs(this.sN) || tgt * this.sN < 0;
     const rate = (back ? 4.2 + Math.min(4.5, av * 0.3) : 3.6 - Math.min(1.3, av * 0.035)) * dt;
     this.sN += clamp(tgt - this.sN, -rate, rate);
-    this.steer = this.sN * sMax + this.steerBias * Math.min(1, av / 10);
+    // Barqarorlik yordami: ~50 km/soatdan yuqorida gavda sirpanishiga (slipAng) qarshi engil avto-kontrrul —
+    // katta tezlikda orqa sirpanib ketmaydi, boshqarish osonlashadi. Qo'l tormozida o'chadi (drift erkin), kuchi tezlik bilan asta ortadi
+    const aid = inp.handbrake || av < 14 || this.bike ? 0 : clamp(-this.slipAng * 0.85, -0.2, 0.2) * Math.min(1, (av - 14) / 11);
+    this.steer = clamp(this.sN * sMax + aid, -this.steerMax, this.steerMax) + this.steerBias * Math.min(1, av / 10);
     let driveF = 0;
     if (drive > 0) {
       const P = this.power * (nitro ? this.nitroMul : 1), FM = this.fMax * (nitro ? 1.3 : 1);
@@ -199,7 +202,7 @@ export class Car {
     // --- havo qarshiligi, suv ---
     const sp = this.speed, cd = this.cd * this.cdMul;
     fx -= v[0] * sp * cd * 0.5; fy -= v[1] * sp * 0.25 * sc; fz -= v[2] * sp * cd * 0.5;
-    if (nOn > 0) { const df = Math.min(2500 * sc, fwdV * fwdV * this.down * sc); fx -= Ux * df; fy -= Uy * df; fz -= Uz * df; }
+    if (nOn > 0) { const df = Math.min(3600 * sc, fwdV * fwdV * this.down * 1.25 * sc); fx -= Ux * df; fy -= Uy * df; fz -= Uz * df; } // aero bosim kuchaytirildi — yuqori tezlikda g'ildirak yo'ldan uzilmaydi
     const wy = world.waterY(p[0], p[2]);
     const sub = Math.min(wy - (p[1] - this.restY + 0.04), wy - world.ground(p[0], p[2], p[1] + 1).y);
     if (sub > 0) {

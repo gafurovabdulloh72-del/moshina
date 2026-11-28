@@ -273,7 +273,7 @@ function initRoads() {
     limit(12);
     // to'rtburchak maydon (aerodrom) ichida yo'l maydon sathida yotadi — silliqlash uni tuproq ostiga tortmasin
     for (const p of PLACES) { if (!p.rect) continue; let hit = 0; for (let i = 1; i < m - 1; i++) { const w = padWeight(p, pts[i][0], pts[i][1]); if (w > 0) { ys[i] = lerp(ys[i], p.y, Math.min(1, w * 1.6)); hit = 1; } } if (hit) limit(12); }
-    const hw = e.type === 0 ? 5.0 : 3.3;
+    const hw = e.type === 0 ? 6.2 : 4.1; // kengaytirilgan yo'llar (avval 5.0/3.3): katta tezlikda ikki tomonlama harakat va chetga chiqib ketmaslik uchun qulay
     const edge = { id: ei, key: e.id, a: A.id, b: B.id, type: e.type, hw, start: all.length, count: m, len: s[m - 1], s };
     A.edges.push(ei); B.edges.push(ei);
     for (let i = 0; i < m; i++) all.push([pts[i][0], pts[i][1], ys[i], hw, ei, i]);
