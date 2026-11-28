@@ -414,6 +414,10 @@ Hamma ish bitta joyda — **💼 Ish e'lonlari** (telefon → 📋 E'lonlar, pau
 
 ---
 
+### 2.22. Avtodrom
+
+O'tloq tekisligidagi maxsus poyga joyi: 1.1 km yopiq asfalt halqa (S-chikana, keng burilishlar), qizil-oq keblar, to'siq devorlari, start peshtoqi, tribuna va pit maydonchasi. Pit'dagi **E** orqali 3 poyga: 1 aylana, 3 aylana (aylana vaqtlari, eng tez aylana rekordi) va teskari yo'nalish — uch raqib bilan, yulduz va pul odatdagidek. Sinov: `npm run test:avtodrom`.
+
 ### 2.21. Avtomaktab
 
 Eski aerodrom yonidagi imtihon maydonchasi: slalom, aniq to'xtash, parallel to'xtash, tez tormozlash va orqaga ilonizi — har biri 1–3 yulduz, konusga tegish jarima (+3 s). Beshtasi ham topshirilsa «Haydovchilik guvohnomasi»: pasportda nishon va +5 000 so'm. Ofis yonida **E** — imtihonlar oynasi; xaritada yashil-moviy belgi. Sinov: `npm run test:avtomaktab`.
@@ -508,7 +512,7 @@ shots/        sinov skrinshotlari (git'da yo'q)
 |---|---|
 | `main.js` | kirish nuqtasi: dunyoni yig'ish tartibi, kadr sikli, klaviatura amallari, moslashuvchan grafika (`adapt`), sinov ilgaklari |
 | `game.js` | o'yin holati va qoidalari: saqlash, pul/XP/daraja, chellenjlarni boshlash-tugatish, transport sotib olish va almashtirish, tyuning, sakrash/drift mukofotlari, evakuator, GPS |
-| `acts.js` | 95 chellenj ta'rifi (`JOBS`, `RACES`, `ZONES`, `RADARS`), marshrut vaqtini baholash |
+| `acts.js` | 98 chellenj ta'rifi (`JOBS`, `RACES`, `ZONES`, `RADARS`), marshrut vaqtini baholash |
 | `terrain.js` | orol: balandlik, hududlar, suv, yo'l tarmog'i va marshrut topish, manzillar (`PLACES`), yo'ldagi toshlar ("bump") |
 | `worldgfx.js` | ko'rinadigan yer (LOD), yo'l lentalari, ko'priklar, suv |
 | `places.js` | 15 manzil binolari, to'qnashuv jismlari, chiroqlar, tramplinlar |
@@ -665,7 +669,7 @@ O'yin `window.G` orqali ochiq. Sahifa yuklanishidan oldin `window.__TEST = true`
 | `npm test` | 25 transport fizikasi (tinch holat, tezlanish, eng yuqori tezlik, tormoz, burilish, 4 daqiqalik tasodifiy haydash) va rulning qaytishi. Natija jadval bo'lib chiqadi: `top 121/121`, `bad0 flips0` | ~4 s |
 | `npm run test:poyga` | cheksiz poyga (darvoza yo'lda, vaqt to'ladi, tugaydi, rekord, qayta boshlash), yo'l egasi (vaqt, rekord saqlanadi, teskari yo'nalish, chellenjda sanalmaydi, «sizniki»), aylanma (aylanalar, marra, kubok, yulduz alohida), Yulduz yo'li, mahorat, oynalar, saqlov (eski saqlov ham) | ~4 daq |
 | `npm run test:roads` | avtopilot barcha yo'llarni ikki tomonga va katta halqani haydab chiqadi (`OK` / `FAIL`) | ~7 s |
-| `npm run test:smoke` | o'yin yuklanadi, 95 chellenj joyida, skrinshot | ~20 s |
+| `npm run test:smoke` | o'yin yuklanadi, 98 chellenj joyida, skrinshot | ~20 s |
 | `npm run test:real` | haqiqiy klaviatura bilan: menyu → haydash → tushish → oynalar → qayta chiqish | ~1 daq |
 | `npm run test:hud` | tezlik/holat paneli 10 xil oyna o'lchamida ko'rinadi, oynalardan keyin joyida, surat rejimi o'zi qaytadi | ~1,5 daq |
 | `npm run test:adapt` | moslashuvchan grafikaning 15 ssenariysi (60/120 Gs, oyna almashtirish, kuchsiz videokarta, 30 kadrga cheklov…) | ~40 s |
