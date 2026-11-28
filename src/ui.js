@@ -329,7 +329,7 @@ export class UI {
     const spot = pt && pt.x != null ? [pt.x, pt.z, 0] : null;
     const render = () => {
       const hp = d.health, cost = Math.round(((100 - hp) * 9 + d.tires.reduce((a, b) => a + b, 0) * 60) * Math.max(0.4, Math.sqrt(g.car.mass / 1500)));
-      let h = `<h1>Ustaxona <small>💰 ${som(st.money)} so'm · ${g.carModel.v.name}</small></h1><div class="tabs"><button data-a="tab:0" class="${this.gtab === 0 ? '' : 'sec'}">🔧 Ta'mir va tyuning</button><button data-a="tab:1" class="${this.gtab === 1 ? '' : 'sec'}">🚗 Transport saloni (${st.veh.own.length}/${VEHICLES.length})</button>${g.boyoq ? `<button data-a="tab:2" class="${this.gtab === 2 ? '' : 'sec'}">🛞 Shinalar</button><button data-a="paintshop" class="sec">🎨 Bo'yoq ustaxonasi</button>` : ''}</div>`;
+      let h = `<h1>Ustaxona <small>💰 ${som(st.money)} so'm · ${g.carModel.v.name}</small></h1><div class="tabs"><button data-a="tab:0" class="${this.gtab === 0 ? '' : 'sec'}">🔧 Ta'mir va tyuning</button><button data-a="tab:1" class="${this.gtab === 1 ? '' : 'sec'}">🚗 Transport saloni (${st.veh.own.length}/${VEHICLES.length})</button>${g.boyoq ? `<button data-a="tab:2" class="${this.gtab === 2 ? '' : 'sec'}">🛞 Shinalar</button><button data-a="paintshop" class="sec">🎨 Bo'yoq va aksessuarlar</button>` : ''}</div>`;
       if (this.gtab === 2 && g.boyoq) h += g.boyoq.tyreHtml();
       else if (this.gtab === 1) h += `<p class="sub">Pul yig'ib yangi transport oling. Sotib olingani sizda qoladi — istalgan ustaxonada yoki uyingizda almashtirasiz.</p><div class="cards">${VEHICLES.map((v) => this.vehCard(v, st.veh.own.includes(v.id), st.veh.cur === v.id, st.money >= v.price)).join('')}</div>`;
       else {
