@@ -9,7 +9,7 @@ export default async ({ page, shot }) => {
   await page.evaluate(() => { localStorage.clear(); }); await reload();
   await page.evaluate(() => { window._save = G.save; G.save = () => {}; G.state.money = 5000; G.mode = 'play'; });
 
-  await T('tuzilish: 5 aylanma, 50 bo\'lak, ilgaklar', `(()=>{ const P=G.poyga, H=G.mahorat; return { ok: !!P && !!H && P.circs.length===5 && P.segs.length===50 && P.circs.every(a=>a._p.length>200 && a.lapEnd.length===a.laps && a.lapEnd[a.laps-1]===a._p.length-1) && G.maxStars===285, laps:P.circs.map(a=>[a.id,a.laps,Math.round(a.lapLen)]) }; })()`);
+  await T('tuzilish: 5 aylanma, 50 bo\'lak, ilgaklar', `(()=>{ const P=G.poyga, H=G.mahorat; return { ok: !!P && !!H && P.circs.length===5 && P.segs.length===50 && P.circs.every(a=>a._p.length>200 && a.lapEnd.length===a.laps && a.lapEnd[a.laps-1]===a._p.length-1) && G.maxStars===294, laps:P.circs.map(a=>[a.id,a.laps,Math.round(a.lapLen)]) }; })()`);
 
   // ---------- 1. Cheksiz poyga ----------
   await T('cheksiz: boshlanadi, darvoza yo\'lda', `(()=>{ const R=G.T.roads, e=R.edges.find(q=>q.key==='e1'), i=e.start+60; G.car.place(R.x[i],R.z[i],Math.atan2(R.tx[i],R.tz[i])); G.prevP=G.car.p.slice(); G.sim(0.1);

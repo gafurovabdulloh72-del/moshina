@@ -40,6 +40,7 @@ export const PLACES = [
   { id: 'vulqon', name: "Olovtog' krateri", x: 0, z: 0, r: 30, blend: 34 },
   { id: 'muzkol', name: "Muzko'l", x: POND.x, z: POND.z, r: POND.r + 12, blend: 60, fixY: 181.4 },
   { id: 'uy', name: 'Mening uyim', x: -602, z: 1861, r: 30, blend: 26 },
+  { id: 'avtodrom', name: 'Avtodrom', x: 1000, z: 1300, r: 230, blend: 80 }, // yopiq halqa poyga treki (avtodrom.js/places.js); yo'llardan ~400 m — yo'l profillariga ta'sir qilmaydi
 ];
 
 const NODES = {

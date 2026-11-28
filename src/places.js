@@ -8,6 +8,7 @@ import * as BK from './blocks.js';
 import { ROAD_RAMPS, edgePoint } from './acts.js';
 import { buildHome } from './home.js';
 import { MAKTAB, EXAMS } from './maktab.js';
+import { AVTODROM, trackPts } from './avtodrom.js';
 import { buildDetails, glowMat, withMask } from './details.js';
 import { makeRig, poseRig } from './rig.js';
 const { PAL } = BK;
@@ -585,6 +586,112 @@ float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; 
     { const [sx2, sz2] = st.w(L.office[0], L.office[1] - 2.4); (out.signs = out.signs || []).push({ x: sx2, z: sz2, y: p.y + PY + 4.1, yaw: Math.PI, w: 5.4, h: 0.7, text: 'AVTOMAKTAB' }); }
     st.finish(scene); for (const l of st.lights) out.lights.push(l);
     out.maktab = { x: p.x, z: p.z, y: p.y + PY, cones };
+  }
+
+  // ===== 17. Avtodrom — yopiq halqa poyga treki (o'tloq tekisligida, yo'ldan nari) =====
+  {
+    const L = AVTODROM, pts = trackPts(), pA = T.placeBy.avtodrom;
+    const p = { id: 'avtodrom', name: 'Avtodrom', x: L.x, z: L.z, y: pA.y, r: 0 };
+    const st = new Site(p, 0, 1717);
+    const g = st.g, gl = st.gl, PY = L.PY, W2 = L.W / 2, n = pts.length - 1, py = p.y + PY;
+    const at = (i) => pts[((i % n) + n) % n];
+    const head = (i) => { const a = at(i - 1), b = at(i + 1); return Math.atan2(b[0] - a[0], b[1] - a[1]); };
+    const nrm = (i) => { const h = head(i); return [Math.cos(h), -Math.sin(h)]; };
+    const curv = (i) => { let d = Math.abs(head(i + 3) - head(i - 3)); if (d > Math.PI) d = 2 * Math.PI - d; return d / 24; };
+    // halqa ichi qaysi tomonda: to'g'ri chiziqda normal tomonga qadam tashlab tekshiramiz (butun halqa bo'ylab o'zgarmaydi)
+    const inPoly = (x, z) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    { const q = at(2), nn = nrm(2); st.outer = inPoly(q[0] + nn[0] * 4, q[1] + nn[1] * 4) ? -1 : 1; }
+    const OS = st.outer;
+    // --- asfalt halqa: ustki qoplama, yon etak va fizika (patch + ASPHALT sirt) ---
+    g.jit = 0.01; g.color(0x4e525b);
+    for (let i = 0; i < n; i++) {
+      const a = at(i), b = at(i + 1), na = nrm(i), nb = nrm(i + 1);
+      g.quad([a[0] - na[0] * W2, PY, a[1] - na[1] * W2], [b[0] - nb[0] * W2, PY, b[1] - nb[1] * W2], [b[0] + nb[0] * W2, PY, b[1] + nb[1] * W2], [a[0] + na[0] * W2, PY, a[1] + na[1] * W2]);
+    }
+    g.color(0x3f434b); // yon etak (asfalt qalinligi ko'rinadi)
+    for (let i = 0; i < n; i++) {
+      const a = at(i), b = at(i + 1), na = nrm(i), nb = nrm(i + 1);
+      for (const s2 of [1, -1]) { const A = [a[0] + na[0] * W2 * s2, a[1] + na[1] * W2 * s2], B = [b[0] + nb[0] * W2 * s2, b[1] + nb[1] * W2 * s2];
+        if (s2 > 0) g.quad([A[0], PY, A[1]], [B[0], PY, B[1]], [B[0], 0, B[1]], [A[0], 0, A[1]]); else g.quad([B[0], PY, B[1]], [A[0], PY, A[1]], [A[0], 0, A[1]], [B[0], 0, B[1]]); }
+    }
+    for (let i = 0; i < n; i += 2) { const a = at(i + 1), h = head(i + 1); T.addPatch(p.x + a[0], p.z + a[1], h, 9.4, L.W + 1.0, py, py, T.SURF.ASPHALT); }
+    g.jit = 0;
+    // --- chekka chiziqlar va qizil-oq keblar (burilishlarda), kechasi yonadigan belgi nuqtalar ---
+    for (let i = 0; i < n; i++) {
+      const a = at(i), h = head(i), cv = curv(i);
+      for (const s2 of [1, -1]) {
+        const ex = a[0] + Math.cos(h) * (W2 - 0.6) * s2, ez = a[1] - Math.sin(h) * (W2 - 0.6) * s2;
+        g.push().translate(ex, PY, ez).rotY(h);
+        if (cv > 0.012) { g.color(i % 2 ? 0xd8392b : 0xf2f2f2).box(0, 0.022, 0, 1.2, 0.045, 4.08); if (i % 6 === 0) gl.push().translate(ex, PY, ez).rotY(h), gl.color(i % 12 ? 0xff6a50 : 0xfff0d0).box(0, 0.052, 0, 0.5, 0.03, 0.5), gl.pop(); }
+        else if (i % 2 === 0) g.color(0xe8e8e4).box(0, 0.016, 0, 0.3, 0.028, 8.2);
+        g.pop();
+      }
+    }
+    // --- start-marra: shaxmat chizig'i, peshtoq (gantry) va yozuv ---
+    const s0 = at(0), h0 = head(0);
+    g.push().translate(s0[0], PY, s0[1]).rotY(h0);
+    for (let r = 0; r < 2; r++) for (let k = 0; k < 10; k++) g.color((r + k) % 2 ? 0x24262c : 0xf4f4f0).box(-W2 + 0.7 + k * (L.W - 1.4) / 9, 0.024, (r - 0.5) * 1.5, (L.W - 1.4) / 9, 0.04, 1.5);
+    for (const sx of [-1, 1]) { g.color(0xdfe3ea).box(sx * (W2 + 1.7), 3.2, 0, 0.55, 6.4, 0.55); g.color(0xd8392b).box(sx * (W2 + 1.7), 5.6, 0, 0.62, 0.5, 0.62); }
+    g.color(0x2a2c33).box(0, 6.75, 0, (W2 + 1.7) * 2 + 0.6, 0.85, 0.7);
+    for (let k = 0; k < 12; k++) g.color(k % 2 ? 0xf4f4f0 : 0x24262c).box(-W2 - 1 + k * (W2 * 2 + 2) / 11, 6.55, 0.38, (W2 * 2 + 2) / 11, 0.45, 0.06);
+    gl.push().translate(s0[0], PY, s0[1]).rotY(h0); gl.color(0xfff0b0).box(0, 6.28, 0, W2 * 2, 0.09, 0.5); gl.pop();
+    g.pop();
+    for (const sx of [-1, 1]) { const wx = p.x + s0[0] + Math.cos(h0) * (W2 + 1.7) * sx, wz = p.z + s0[1] - Math.sin(h0) * (W2 + 1.7) * sx; COL.addCircle(wx, wz, 0.4, p.y - 1, p.y + 7); }
+    (out.signs = out.signs || []).push({ x: p.x + s0[0] - Math.sin(h0) * 0.45, z: p.z + s0[1] - Math.cos(h0) * 0.45, y: p.y + 7.55, yaw: h0 + Math.PI, w: 7.2, h: 0.95, text: 'AVTODROM' });
+    // --- tashqi to'siq devori (qizil-oq bloklar) + kolliziya; kirish oralig'i ochiq ---
+    const woff = L.wallOff;
+    const inGap = (q) => q[1] > 140 && q[0] > L.gap[0] && q[0] < L.gap[1];
+    for (let i = 0; i < n; i += 3) {
+      const a = at(i), b = at(i + 3 >= n ? 0 : i + 3), na = nrm(i), nb = nrm(i + 3 >= n ? 0 : i + 3);
+      const A = [a[0] + na[0] * OS * woff, a[1] + na[1] * OS * woff], B = [b[0] + nb[0] * OS * woff, b[1] + nb[1] * OS * woff];
+      if (inGap(A) || inGap(B)) continue;
+      const mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2, dl = Math.hypot(B[0] - A[0], B[1] - A[1]), yw = Math.atan2(B[0] - A[0], B[1] - A[1]);
+      g.push().translate(mx, 0, mz).rotY(yw); g.color((i / 3) % 2 ? 0xd8392b : 0xf2f2f2).box(0, 0.56, 0, 0.55, 1.12, dl + 0.3); g.pop();
+      if (i % 12 === 0) { gl.push().translate(mx, 0, mz).rotY(yw); gl.color(0xff5040).box(0, 1.18, 0, 0.32, 0.08, 0.9); gl.pop(); }
+      st.seg(A[0], A[1], B[0], B[1], 1.9, 0.42);
+    }
+    // burilish cho'qqilarida shina uyumlari (devor ortida)
+    { const far = (sel) => { let bi = 0, bv = -1e9; for (let i = 0; i < n; i += 2) { const v = sel(at(i)); if (v > bv) { bv = v; bi = i; } } return bi; };
+      for (const i of [far((q) => q[0]), far((q) => -q[1]), far((q) => -q[0])]) {
+        const a = at(i), nn = nrm(i);
+        for (let k = 0; k < 3; k++) { const lx = a[0] + nn[0] * OS * (woff + 2.3) + Math.cos(k * 2.1) * 1.7, lz = a[1] + nn[1] * OS * (woff + 2.3) + Math.sin(k * 2.1) * 1.7;
+          g.push().translate(lx, 0, lz); g.color(0x202127).cyl(10, 0.68, 0.68, 0, 1.05, { cap: true }); g.color(0xf2f2f2).cyl(10, 0.7, 0.7, 0.38, 0.62); g.pop(); st.circ(lx, lz, 0.75, 1.4); }
+      }
+    }
+    // --- pit maydonchasi (kirish oralig'i ortida): asfalt yamoq, ofis, shinalar, sinadigan buyumlar ---
+    g.jit = 0.012; g.color(0x4a4e57).box(38, PY / 2 - 0.004, 169, 54, PY - 0.008, 21); g.jit = 0;
+    T.addPatch(p.x + 38, p.z + 169, Math.PI / 2, 54, 21, py - 0.004, py - 0.004, T.SURF.ASPHALT);
+    g.color(0xf0c030); for (let k = 0; k < 5; k++) g.box(16 + k * 11, PY + 0.012, 169, 0.3, 0.02, 11); // pit o'rinlari chiziqlari
+    st.put(50, 174, Math.PI, (g2, gl2) => {
+      g2.color(0xe3dccb).box(0, 1.5, 0, 7, 3, 4.6); g2.color(PAL.woodD).box(-1.6, 1.2, 2.36, 1.1, 2.4, 0.12);
+      gl2.color(PAL.win); gl2.box(1.6, 1.9, 2.32, 2.0, 1.0, 0.08);
+      g2.color(0x24262c).box(0, 3.25, 0, 7.8, 0.5, 5.4); g2.color(0xd8392b).box(0, 3.62, 0, 5.2, 0.3, 3.4);
+      g2.color(0xf6f6f2).box(0, 4.15, 1.9, 5.6, 0.8, 0.2); // peshtoq taxtasi
+      g2.color(PAL.metalD).cyl(5, 0.06, 0.05, 3.8, 7.0); g2.color(0xff6a9a).box(0.75, 6.5, 0, 1.5, 0.85, 0.05); // bayroqcha
+    });
+    st.box(50, 174, 3.7, 2.5, 0, 8);
+    { const [sx2, sz2] = st.w(50, 171.6); out.signs.push({ x: sx2, z: sz2, y: p.y + 4.15, yaw: Math.PI, w: 5.4, h: 0.7, text: 'AVTODROM' }); }
+    for (let k = 0; k < 3; k++) { const lx = 62 + (k % 2) * 2.2, lz = 164 + k * 3.4; g.push().translate(lx, 0, lz); g.color(0x202127).cyl(10, 0.68, 0.68, 0, 1.05, { cap: true }); g.color(0xd8392b).cyl(10, 0.7, 0.7, 0.38, 0.62); g.pop(); st.circ(lx, lz, 0.75, 1.4); }
+    smashL(st, 'barrel', 25, 176, 0.4); smashL(st, 'barrel', 27, 175.2, 1.2); smashL(st, 'cone', 16, 163); smashL(st, 'cone', 20, 162.4); smashL(st, 'cone', 58, 162.8); smashL(st, 'cone', 61, 163.5);
+    // --- tribuna: 3 qatorli o'rindiqlar, orqa panel, bayroqlar va tomoshabinlar ---
+    st.put(-88, 172, Math.PI, (g2) => {
+      g2.color(0x8a8f99).box(0, 0.26, -0.4, 55, 0.52, 7.2);
+      const seat = [0xd8392b, 0x2f7fd0, 0xf0b83a, 0x3f9a58, 0xb84ac8, 0x2fb5b0];
+      for (let r = 0; r < 3; r++) {
+        const ry = 0.62 + r * 0.62, rz = 1.9 - r * 1.75;
+        g2.color(0x5c6069).box(0, ry - 0.28, rz, 55, 0.62, 1.75); g2.color(0x6e4a30).box(0, ry, rz, 55, 0.2, 1.5);
+        for (let k = 0; k < 17; k++) g2.color(seat[(k + r) % 6]).box(-24 + k * 3, ry + 0.28, rz - 0.25, 1.3, 0.4, 0.85);
+      }
+      g2.color(0xdfe3ea).box(0, 2.1, -2.9, 55.4, 3.2, 0.3); g2.color(0xd8392b).box(0, 3.85, -2.9, 55.4, 0.3, 0.36);
+      for (const sx of [-27.4, 27.4]) g2.color(0xdfe3ea).box(sx, 1.4, -0.6, 0.3, 2.8, 5.6);
+      BK.flag(g2, -29.5, 2.2, 7, 0xd8392b); BK.flag(g2, 29.5, 2.2, 7, 0x2f7fd0); BK.flag(g2, 0, -3.6, 8, 0xf0b83a);
+      for (const [px2, r2, yw2, hx2] of [[-14, 0, 0.3, 0xe2572f], [-4, 1, -0.2, 0x2f7fd0], [7, 0, 0.1, 0xf2ead8], [16, 2, -0.4, 0x3f9a58], [-20, 2, 0.2, 0xf0b83a], [11, 1, 0.5, 0xb84ac8]]) { g2.push().translate(px2, 0.72 + r2 * 0.62, 1.9 - r2 * 1.75); BK.person(g2, 0, 0, yw2, hx2); g2.pop(); }
+    });
+    st.box(-88, 172, 28, 4.1, 0, 6);
+    // chekka belgi-ustunlar (qizil-oq) pad chetida, kirish tomonga yo'l ko'rsatadi
+    for (let k = -3; k <= 3; k++) st.put(38 + k * 9, 192 + Math.abs(k) * 5, 0, (g2) => { g2.color(0xd8392b).box(0, 0.55, 0, 0.14, 1.1, 0.14); g2.color(0xf6f6f2).box(0, 0.95, 0, 0.15, 0.3, 0.15); });
+    st.finish(scene);
+    out.avtodrom = { x: p.x, z: p.z, y: py };
   }
 
   out.details = buildDetails(scene, game, out);
