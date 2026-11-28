@@ -138,6 +138,7 @@ export function initSuv(game) {
       const wind = o.kind === 'sail' ? S.wind() : wnd;
       for (let i = 0; i < n; i++) { const x0 = o.x, z0 = o.z; boatStep(o, h, f, s, wind, o.extra); const dd = Math.hypot(o.x - x0, o.z - z0); st.suv.km += dd; }
       o.wy = T.waterY(o.x, o.z);
+      if (o.edge && !S._edgeT) { S._edgeT = 1; toast('Ochiq dengiz — orol suvlariga qayting 🧭'); } else if (!o.edge) S._edgeT = 0;
       if (S.fish) fishStep(dt);
     }
     syncAll(dt); seatPl();
@@ -147,14 +148,14 @@ export function initSuv(game) {
   // ---------- ko'rinish: chayqalish, eshkaklar, yelkan, deltaplan qiyaligi ----------
   const syncBoat = (b, dt, ridden) => {
     const t = game.time, sea = b.wy < 1, amp = sea ? 0.14 : 0.05, m = b.m, ph = b.ph;
-    m.root.position.set(b.x, b.wy + amp * Math.sin(t * 1.25 + ph) + amp * 0.4 * Math.sin(t * 2.7 + ph * 2), b.z); m.root.rotation.y = b.yaw;
+    m.root.position.set(b.x, b.wy + 0.1 + amp * Math.sin(t * 1.25 + ph) + amp * 0.4 * Math.sin(t * 2.7 + ph * 2), b.z); // +0.1 — korpus suv ustida m.root.rotation.y = b.yaw;
     let heel = 0;
     if (b.kind === 'sail') {
       const wind = S.wind(), from = Math.atan2(-wind.x, -wind.z), rel = angDiff(from, b.yaw), side = rel >= 0 ? 1 : -1, eff = ridden ? b.eff : 0;
       const luff = Math.abs(rel) < 0.55 || !ridden, tgt = side * (clamp((Math.PI - Math.abs(rel)) * 0.5, 0.12, 1.35) + (1 - (ridden ? b.sail : 0.2)) * 0.35);
       b.boom += (tgt - b.boom) * Math.min(1, dt * 2.5); b.belly += (-side - b.belly) * Math.min(1, dt * 3);
       m.boom.rotation.y = b.boom + (luff ? Math.sin(t * 8.5 + ph) * 0.06 : 0); m.sailG.scale.x = Math.abs(b.belly) < 0.08 ? 0.08 * Math.sign(b.belly || 1) : b.belly;
-      heel = side * 0.24 * eff * (ridden ? b.sail : 0) * Math.min(1, wind.s / 7);
+      heel = side * 0.17 * eff * (ridden ? b.sail : 0) * Math.min(1, wind.s / 7); // engilroq qiyshayish — qayiq suvga botib ketgandek ko'rinmasin
     }
     m.tilt.rotation.x = -amp * 0.22 * Math.sin(t * 1.1 + ph) - clamp(b.v, -3, 10) * 0.007; m.tilt.rotation.z = amp * 0.3 * Math.sin(t * 0.9 + ph * 3) + heel;
     if (b.kind === 'row') {

@@ -30,7 +30,7 @@ export function initManzara(game) {
     for (let k = 0; k <= NSEG; k++) {
       const a = (k / NSEG) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
       const top = -60 + hs[k % NSEG];
-      pos.push(ca * L.r, -160, sa * L.r, ca * L.r, top, sa * L.r);
+      pos.push(ca * L.r, 0.45, sa * L.r, ca * L.r, Math.max(top, 2), sa * L.r); // pastki chet suvdan yuqorida — shaffof suv orqali qora bo'lib ko'rinmasin
       if (k < NSEG) { const b = k * 2; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
     }
     const g = new THREE.BufferGeometry();

@@ -188,6 +188,7 @@ export class FX {
     return (grow === 2.2 && grav === -0.3 && drag === 1.2) || (hex === 0xd8f0ff && grav === 9 && drag === 0.5 && life === 0.6) || (life === 0.25 && grow === 0.6 && grav === 0 && drag === 0);
   }
   burst(n, x, y, z, speed, life, size, hex, alpha = 0.7, up = 1, grav = 4, grow = 1) {
+    if (!Number.isFinite(x + y + z + speed)) return; // buzuq koordinata — ulkan qora sliver poligonlar chiqmasin
     if (this.auto > 0 && ((n === 4 && size === 1.2 && grav === 1 && grow === 2) || (n === 26 && hex === 0xd8f0ff))) return; // qo'nish changi, suvga sachrash — FX o'zi chizadi
     const kind = this._classify(size, hex, alpha, grow, grav);
     for (let i = 0; i < n; i++) { const a = rnd() * 6.283, s = speed * (0.3 + rnd() * 0.7); this.emit(x + rs(0.6), y + rnd() * 0.4, z + rs(0.6), Math.cos(a) * s, (0.3 + rnd()) * speed * 0.6 * up, Math.sin(a) * s, life * (0.6 + rnd() * 0.6), size * (0.6 + rnd() * 0.8), hex, alpha, grow, grav, kind === KIND.SPARK ? 0.4 : 1.5, kind); }

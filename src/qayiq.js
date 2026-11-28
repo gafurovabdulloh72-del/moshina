@@ -27,7 +27,7 @@ export function boatStep(b, dt, f, s, wind, extra) {
     // W — yelkanni tortish, S — bo'shatish (tormoz); tegilmasa joyida qoladi
     if (f > 0.1) b.sail = Math.min(1, b.sail + dt * 0.8 * f); else if (f < -0.1) b.sail = Math.max(0, b.sail + dt * 0.9 * f);
     const from = Math.atan2(-wind.x, -wind.z); b.th = Math.abs(angDiff(b.yaw, from)); b.eff = sailEff(b.th);
-    const vt = Math.min(10.5, wind.s * 1.2 * b.eff * b.sail); b.v += (vt - b.v) * dt * (vt > b.v ? 0.3 : 0.45);
+    const vt = Math.min(14, wind.s * 1.9 * b.eff * b.sail); b.v += (vt - b.v) * dt * (vt > b.v ? 0.42 : 0.45); // tezroq yelkan: yaxshi shamolda ~45-50 km/soat
     const wt = s * clamp(0.12 + 0.075 * Math.abs(b.v), 0, 0.55); b.w += (wt - b.w) * Math.min(1, dt * 2);
   } else {
     const thr = f > 0 ? f * 1.45 : f * 0.95; b.v += (thr - 0.16 * b.v - 0.09 * b.v * Math.abs(b.v)) * dt; // eshkak: sekin, lekin barqaror (~12 km/soat)
@@ -39,6 +39,9 @@ export function boatStep(b, dt, f, s, wind, extra) {
   b.beach = false;
   if (tipD < 0.9) { b.v -= b.v * Math.min(1, (0.9 - Math.max(tipD, 0)) * 3.2 * dt); if (tipD < DRAFT) { b.beach = true; if (Math.abs(b.v) < 0.25 || tipD < 0.05) b.v = 0; } }
   let nx = b.x + sy * b.v * dt, nz = b.z + cy * b.v * dt;
+  // xarita chetidan nariga suzib bo'lmaydi (u yerda relyef tugaydi) — yumshoq chegara
+  b.edge = Math.abs(nx) > 3130 || Math.abs(nz) > 3130;
+  nx = clamp(nx, -3135, 3135); nz = clamp(nz, -3135, 3135);
   if (depthAt(nx, nz, extra) < DRAFT * 0.6 || (b.beach && tipD < 0.05 && depthAt(nx + sy * half, nz + cy * half, extra) < tipD)) { nx = b.x; nz = b.z; b.v *= 0.5; }
   b.x = nx; b.z = nz;
   // burilishda orqa/old uchi quruqlikka urilmasin
