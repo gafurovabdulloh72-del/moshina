@@ -107,7 +107,19 @@ export default async ({ page, shot }) => {
   const sv = await page.evaluate(() => JSON.parse(localStorage.getItem('safar_save_v2')));
   ok('saqlov', sv.maktab && sv.maktab.lic === 1 && sv.stars.mk1 >= 1 && sv.stars.mk5 >= 1);
 
-  // 9. Oynalar va skrinshotlar
+  // 9. ⌫ qayta boshlash va birinchi tashrif yo'l-yo'rig'i
+  const extra = await page.evaluate(() => {
+    G.maktab.start('mk1'); G.sim(4);
+    const before = G.car.p[0]; G.qulay.restart(); G.sim(0.3);
+    const r = { act: G.act && G.act.def.id, nearStart: Math.abs(G.car.p[0] - G.acts.byId.mk1.sx) < 6 };
+    if (G.act) G.endAct(false, 'cancel');
+    G.state.maktab.seen = 0; G.teleport(-1430, 50, 1.57, 13); G.sim(6);
+    r.seen = G.state.maktab.seen; return r;
+  });
+  ok('restart', extra.act === 'mk1' && extra.nearStart, JSON.stringify(extra));
+  ok('yoriq', extra.seen === 1);
+
+  // 10. Oynalar va skrinshotlar
   await page.evaluate(() => { G.teleport(-1446, 55, Math.PI / 2, 13); G.view(-1446, 95, 135, -1446, 41, 55, 13); });
   await shot('mk_maydon');
   await page.evaluate(() => { G.view(-1398, 48, 85, -1413.5, 41, 69, 13); });
