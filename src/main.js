@@ -107,6 +107,10 @@ async function boot() {
   else car.place(home.park[0], home.park[1], home.parkYaw);
   game.prevP = car.p.slice(); game.carPos.fromArray(car.p); game.acc = 0;
   if (st.foot && !st.fresh) { game.live.dismount(true); game.player.place(st.foot[0], st.foot[1], st.foot[2]); }
+  // qutqaruv: saqlovda qahramon (yoki mashina) ochiq dengizda qolib ketgan bo'lsa (eski «ko'rinmas uy» xatosi oqibati) — uy oldiga qaytariladi
+  { const chk = (x, z) => T.gridHeight(x, z) < T.waterY(x, z) - 1.6 && T.nearestRoad(x, z, 2).d > 120;
+    if (!st.fresh && game.player.onFoot && chk(game.player.p[0], game.player.p[2])) { game.player.place(home.gate[0], home.gate[1], home.yaw + Math.PI); setTimeout(() => game.toast("Suvda qolib ketgan edingiz — uyga qaytarildingiz 🏠"), 2500); }
+    if (!st.fresh && chk(car.p[0], car.p[2])) { car.place(home.park[0], home.park[1], home.parkYaw); game.prevP = car.p.slice(); } }
   game.ui = new UI(game);
   initNet(game); initCoop(game); initOnlineUI(game); // onlayn rejim (faqat saytda; faylda — "mavjud emas")
   initHafta(game); // haftalik chellenj, hafta statistikasi, nishonlar ([6])
