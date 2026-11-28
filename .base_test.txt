@@ -1,0 +1,42 @@
+
+> safar@2.0.0 test
+> node tools/veh_test.mjs && node tools/steer_test.mjs
+
+velo     | restY -0.000 | up 1.000 | v 0.000 | 0-60 - | 0-100 - | top 36/36 | up 1.00 | brk 6m | turn8: R3 roll0 up1.00 | turn20: R3 roll0 up1.00 | rnd: bad0 flips0 minUp1.00
+skuter   | restY -0.000 | up 1.000 | v 0.000 | 0-60 6.9 | 0-100 - | top 70/70 | up 1.00 | brk 20m | turn8: R8 roll0 up1.00 | turn20: R23 roll0 up1.00 | rnd: bad0 flips0 minUp1.00
+kart     | restY -0.000 | up 1.000 | v 0.000 | 0-60 3.0 | 0-100 - | top 98/98 | up 1.00 | brk 30m | turn8: R6 roll1 up1.00 | turn20: R31 roll1 up1.00 | rnd: bad0 flips0 minUp0.99
+moto     | restY -0.000 | up 1.000 | v 0.000 | 0-60 3.0 | 0-100 5.4 | top 175/175 | up 1.00 | brk 101m | turn8: R7 roll0 up1.00 | turn20: R40 roll0 up1.00 | rnd: bad0 flips0 minUp1.00
+kvadro   | restY -0.000 | up 1.000 | v 0.000 | 0-60 3.1 | 0-100 - | top 94/94 | up 1.00 | brk 32m | turn8: R7 roll6 up0.99 | turn20: R30 roll6 up0.99 | rnd: bad0 flips0 minUp0.98
+xetch    | restY 0.000 | up 1.000 | v 0.000 | 0-60 3.8 | 0-100 9.1 | top 150/152 | up 1.00 | brk 77m | turn8: R7 roll2 up1.00 | turn20: R35 roll2 up1.00 | rnd: bad0 flips0 minUp0.99
+traktor  | restY -0.001 | up 1.000 | v 0.000 | 0-60 - | 0-100 - | top 47/47 | up 1.00 | brk 9m | turn8: R5 roll2 up1.00 | turn20: R7 roll2 up1.00 | rnd: bad0 flips0 minUp0.99
+sedan    | restY -0.000 | up 1.000 | v 0.000 | 0-60 3.0 | 0-100 6.5 | top 184/188 | up 1.00 | brk 111m | turn8: R8 roll2 up1.00 | turn20: R41 roll2 up1.00 | rnd: bad0 flips0 minUp1.00
+pikap    | restY -0.000 | up 1.000 | v 0.000 | 0-60 3.2 | 0-100 7.6 | top 156/158 | up 1.00 | brk 83m | turn8: R8 roll3 up1.00 | turn20: R41 roll3 up1.00 | rnd: bad0 flips0 minUp0.99
+jip      | restY -0.000 | up 1.000 | v 0.000 | 0-60 3.5 | 0-100 10.8 | top 121/121 | up 1.00 | brk 49m | turn8: R8 roll3 up1.00 | turn20: R40 roll3 up1.00 | rnd: bad0 flips0 minUp0.99
+furgon   | restY -0.000 | up 1.000 | v 0.000 | 0-60 4.4 | 0-100 11.6 | top 138/140 | up 1.00 | brk 72m | turn8: R9 roll2 up1.00 | turn20: R41 roll3 up1.00 | rnd: bad0 flips0 minUp0.99
+bagi     | restY -0.000 | up 1.000 | v 0.000 | 0-60 2.5 | 0-100 4.8 | top 152/152 | up 1.00 | brk 74m | turn8: R8 roll4 up1.00 | turn20: R39 roll4 up1.00 | rnd: bad0 flips0 minUp0.99
+ralli    | restY -0.000 | up 1.000 | v 0.000 | 0-60 1.8 | 0-100 3.3 | top 207/208 | up 1.00 | brk 118m | turn8: R7 roll2 up1.00 | turn20: R34 roll2 up1.00 | rnd: bad0 flips0 minUp0.99
+yuk      | restY -0.001 | up 1.000 | v 0.000 | 0-60 6.6 | 0-100 20.6 | top 112/114 | up 1.00 | brk 57m | turn8: R10 roll2 up1.00 | turn20: R43 roll3 up1.00 | rnd: bad0 flips0 minUp1.00
+avtobus  | restY -0.000 | up 1.000 | v 0.000 | 0-60 9.1 | 0-100 38.6 | top 102/106 | up 1.00 | brk 51m | turn8: R12 roll2 up1.00 | turn20: R38 roll2 up1.00 | rnd: bad0 flips0 minUp1.00
+kupe     | restY -0.000 | up 1.000 | v 0.000 | 0-60 2.5 | 0-100 4.1 | top 247/248 | up 1.00 | brk 167m | turn8: R7 roll1 up1.00 | turn20: R34 roll1 up1.00 | rnd: bad0 flips0 minUp1.00
+otochar  | restY -0.001 | up 1.000 | v 0.000 | 0-60 5.5 | 0-100 15.3 | top 125/127 | up 1.00 | brk 66m | turn8: R10 roll2 up1.00 | turn20: R43 roll3 up1.00 | rnd: bad0 flips0 minUp0.99
+muskul   | restY -0.000 | up 1.000 | v 0.000 | 0-60 2.7 | 0-100 4.5 | top 251/252 | up 1.00 | brk 187m | turn8: R8 roll1 up1.00 | turn20: R39 roll1 up1.00 | rnd: bad0 flips0 minUp0.99
+limuzin  | restY -0.000 | up 1.000 | v 0.000 | 0-60 3.2 | 0-100 6.1 | top 189/192 | up 1.00 | brk 127m | turn8: R10 roll1 up1.00 | turn20: R43 roll2 up1.00 | rnd: bad0 flips0 minUp1.00
+monstr   | restY -0.000 | up 1.000 | v 0.000 | 0-60 2.2 | 0-100 4.2 | top 136/136 | up 1.00 | brk 64m | turn8: R9 roll7 up0.99 | turn20: R38 roll8 up0.99 | rnd: bad0 flips0 minUp0.98
+super    | restY -0.000 | up 1.000 | v 0.000 | 0-60 1.4 | 0-100 2.3 | top 324/325 | up 1.00 | brk 249m | turn8: R7 roll1 up1.00 | turn20: R29 roll1 up1.00 | rnd: bad0 flips0 minUp0.99
+bolid    | restY -0.000 | up 1.000 | v 0.000 | 0-60 2.0 | 0-100 3.2 | top 342/345 | up 1.00 | brk 230m | turn8: R10 roll1 up1.00 | turn20: R26 roll1 up1.00 | rnd: bad0 flips0 minUp1.00
+surf 0 v 6 bias 0 | yawRate0 0.93 steerReturn 0.15s yawSettle 0.23s slip -0
+surf 0 v 6 bias 0.06 | yawRate0 0.94 steerReturn 0.15s yawSettle >4s (w=0.23) slip 1
+surf 0 v 12 bias 0 | yawRate0 0.79 steerReturn 0.13s yawSettle 0.21s slip -0
+surf 0 v 12 bias 0.06 | yawRate0 0.78 steerReturn 0.13s yawSettle >4s (w=0.29) slip 1
+surf 0 v 20 bias 0 | yawRate0 0.50 steerReturn 0.12s yawSettle 0.16s slip -0
+surf 0 v 20 bias 0.06 | yawRate0 0.49 steerReturn 0.12s yawSettle >4s (w=0.40) slip 1
+surf 0 v 28 bias 0 | yawRate0 0.41 steerReturn 0.11s yawSettle 0.15s slip -0
+surf 0 v 28 bias 0.06 | yawRate0 0.42 steerReturn 0.11s yawSettle >4s (w=0.41) slip 1
+surf 1 v 6 bias 0 | yawRate0 0.82 steerReturn 0.15s yawSettle 0.25s slip -0
+surf 1 v 6 bias 0.06 | yawRate0 0.82 steerReturn 0.15s yawSettle >4s (w=0.18) slip 1
+surf 1 v 12 bias 0 | yawRate0 0.66 steerReturn 0.13s yawSettle 0.21s slip 0
+surf 1 v 12 bias 0.06 | yawRate0 0.65 steerReturn 0.13s yawSettle >4s (w=0.28) slip 1
+surf 1 v 20 bias 0 | yawRate0 0.41 steerReturn 0.12s yawSettle 0.16s slip -0
+surf 1 v 20 bias 0.06 | yawRate0 0.41 steerReturn 0.12s yawSettle >4s (w=0.40) slip 1
+surf 1 v 28 bias 0 | yawRate0 0.35 steerReturn 0.12s yawSettle 0.15s slip -0
+surf 1 v 28 bias 0.06 | yawRate0 0.35 steerReturn 0.12s yawSettle >4s (w=0.35) slip 1

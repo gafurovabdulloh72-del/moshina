@@ -147,6 +147,12 @@ const atlas = () => {
     else if (kind === 'bus') { cx.fillStyle = '#1d4e9a'; cx.fillRect(r.x, r.y, W, W); cx.strokeStyle = '#f6f6f2'; cx.lineWidth = 5; cx.strokeRect(r.x + 7, r.y + 7, W - 14, W - 14); cx.fillStyle = '#f6f6f2'; rr(r.x + 26, r.y + 30, 76, 52, 8); cx.fill(); cx.fillStyle = '#1d4e9a'; cx.fillRect(r.x + 32, r.y + 37, 28, 20); cx.fillRect(r.x + 66, r.y + 37, 30, 20); cx.fillStyle = '#f6f6f2'; cx.beginPath(); cx.arc(r.x + 42, r.y + 86, 8, 0, 7); cx.arc(r.x + 86, r.y + 86, 8, 0, 7); cx.fill(); cx.font = 'bold 18px Arial, Helvetica, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('BEKAT', c0, r.y + 108); }
     else if (kind === 'km') { cx.fillStyle = '#f6f6f2'; cx.fillRect(r.x, r.y, W, W); cx.fillStyle = '#141414'; cx.font = 'bold 70px Arial, Helvetica, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(String(v), c0, c1 + 4); }
     return { ...uv(r), ar: 1 }; };
+  // darvoza-arka banneri: to'q qizil fon, zarhal hoshiya, katta oq nom (qishloq ostonasi)
+  api.banner = (name) => { const W = 440, H = 100, r = alloc(W, H); if (!r) return null;
+    cx.fillStyle = '#7c2b1d'; cx.fillRect(r.x, r.y, W, H); cx.strokeStyle = '#e8c888'; cx.lineWidth = 5; rr(r.x + 7, r.y + 7, W - 14, H - 14, 10); cx.stroke();
+    cx.fillStyle = '#e8c888'; for (const qx of [r.x + 26, r.x + W - 26]) { cx.beginPath(); cx.arc(qx, r.y + H / 2, 8, 0, 7); cx.fill(); cx.fillStyle = '#7c2b1d'; cx.beginPath(); cx.arc(qx, r.y + H / 2, 3.5, 0, 7); cx.fill(); cx.fillStyle = '#e8c888'; }
+    const f = fit(name, W - 110, 58); cx.font = `bold ${f}px Arial, Helvetica, sans-serif`; cx.fillStyle = '#f6edda'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(name, r.x + W / 2, r.y + H / 2 + 3);
+    return { ...uv(r), ar: W / H }; };
   api.finish = () => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; api.tex = t; return t; };
   return api;
 };
@@ -233,6 +239,34 @@ export function buildDetails(scene, game, site) {
       }
       prevIn = inside; } }
   }
+  // 1b2. QISHLOQ OSTONASI: Bog'istonga kiraveradigan asosiy yo'llarda katta darvoza-arka — paxsa ustunlar, ravoq, nom banneri va bayroqlar
+  { const p = T.placeBy.bogiston, uB = AT.banner("BOG'ISTON");
+    for (const e of edges) { if (e.type !== 0) continue; let prevIn = null;
+      for (let k = 3; k < e.count - 3; k++) { const i = e.start + k, inside = Math.hypot(R.x[i] - p.x, R.z[i] - p.z) < p.r + 68;
+        if (prevIn !== null && inside !== prevIn && !R.bridge[i]) {
+          const i0 = e.start + (inside ? k - 1 : k); // arka turadigan nuqta (tashqariroq)
+          const tx = R.tx[i0], tz = R.tz[i0], cxw = R.x[i0], czw = R.z[i0], yaw = Math.atan2(tx, tz), W2 = R.hw[i0] + 1.9;
+          const pL = [cxw + tz * W2, czw - tx * W2], pR = [cxw - tz * W2, czw + tx * W2];
+          if (dry(pL[0], pL[1]) && dry(pR[0], pR[1]) && !solidNear(pL[0], pL[1], 1.2) && !solidNear(pR[0], pR[1], 1.2)) {
+            const y0 = Math.max(roadY(i0), gy(cxw, czw)), H = 6.1;
+            put(cxw, y0, czw, yaw + Math.PI / 2, (g) => { // lokal z — yo'l ko'ndalangiga
+              for (const sz of [-W2, W2]) { const gpy = gy(cxw + tz * sz, czw - tx * sz) - y0;
+                g.color(PAL.clay).box(0, gpy + 0.05, sz, 1.25, 2.9, 1.25); g.box(0, H / 2 + 0.2, sz, 0.95, H - 0.4, 0.95, { tx: 0.86, tz: 0.86 });
+                g.color(PAL.clayD).box(0, gpy + 1.44, sz, 1.35, 0.14, 1.35); g.box(0, H + 0.08, sz, 1.2, 0.16, 1.2);
+                g.color(0x3a7f8f).blob(0.5, 0, { cz: sz, cy: H + 0.5, sy: 0.85 }); // feruza gumbazcha
+                g.push().translate(0, 0, sz); g.color(0xd8d8d0).cyl(5, 0.035, 0.03, H + 0.8, H + 2.3); g.pop(); }
+              g.color(PAL.clayD).box(0, H - 0.05, 0, 0.8, 1.15, W2 * 2 + 1.0); // ravoq to'sini
+              g.color(0xe8c888).box(0, H + 0.56, 0, 0.86, 0.07, W2 * 2 + 1.06); g.box(0, H - 0.66, 0, 0.86, 0.07, W2 * 2 + 1.06); // zarhal tasmalar
+            });
+            // ravoq ustida nom har ikki tomonga; bayroqlar ustun uchlarida
+            const bw = Math.min(W2 * 2 - 1.2, 7.4), bh = bw / uB.ar;
+            plate(cxw, y0 + H - 0.05, czw, yaw, bw, bh * 0.82, uB, 0.41); plate(cxw, y0 + H - 0.05, czw, yaw + Math.PI, bw, bh * 0.82, uB, 0.41);
+            for (const [fx, fz] of [pL, pR]) { BK.FLAGS.push({ x: fx, y: y0 + H + 2.15, z: fz, hex: [0xc8201a, 0x2f6fb0][BK.FLAGS.length % 2], w: 1.25, h: 0.8 }); COL.addCircle(fx, fz, 0.75, y0 - 2, y0 + H + 0.3); }
+            cnt('darvoza'); at('darvoza', cxw, czw, yaw);
+          }
+        }
+        prevIn = inside; } }
+  }
   // 1c. keskin burilishlar oldida ogohlantirish, tezlik cheklovi va burilishda strelkali taxtachalar
   for (const e of edges) {
     if (e.count < 40) continue; let last = -999;
@@ -253,27 +287,37 @@ export function buildDetails(scene, game, site) {
     }
   }
   // ---------- 2) asosiy yo'llar bo'ylab: nur qaytargichli ustunchalar, kilometr toshlari, to'siqlar, elektr ustunlari va simlar ----------
-  for (const e of edges) {
-    if (e.type !== 0) continue;
-    // 2a. ustunchalar (har 48 m, ikkala tomonda) va kilometr toshlari
-    for (let k = 3; k < e.count - 3; k++) {
-      const i = e.start + k, s = k * 4; if (R.bridge[i]) continue; const x0 = R.x[i], z0 = R.z[i], tx = R.tx[i], tz = R.tz[i];
-      if (inPlace(x0, z0, 40)) continue;
-      if (k % 12 === 0) for (const sd of [1, -1]) { const off = R.hw[i] + 2.1, x = x0 - tz * off * sd, z = z0 + tx * off * sd; if (!dry(x, z) || !roadClear(x, z, 1.4)) continue; const y = gy(x, z);
-        put(x, y, z, Math.atan2(tx, tz), (g, gl) => { g.color(0xeceee8).box(0, 0.5, 0, 0.11, 1.0, 0.11, { tx: 0.8, tz: 0.8 }); g.color(0x1c1c1e).box(0, 0.84, 0, 0.115, 0.2, 0.115); gl.mask(-1); gl.color(sd > 0 ? 0xffa21a : 0xf4f4f4).box(0, 0.84, -0.06, 0.07, 0.13, 0.012); gl.color(sd > 0 ? 0xf4f4f4 : 0xffa21a).box(0, 0.84, 0.06, 0.07, 0.13, 0.012); gl.mask(0); }); cnt('ustuncha'); }
-      if (s % 1000 === 0 && s > 0) { const off = R.hw[i] + 2.5, x = x0 - tz * off, z = z0 + tx * off; if (dry(x, z) && roadClear(x, z, 1.5) && !solidNear(x, z, 0.8)) { const y = gy(x, z), yaw = Math.atan2(-tx, -tz); put(x, y, z, yaw, (g) => { g.color(0xe8e6de).box(0, 0.42, 0, 0.32, 0.84, 0.16); g.color(0xc8201a).box(0, 0.88, 0, 0.34, 0.1, 0.18); }); plate(x, y + 0.52, z, yaw, 0.26, 0.26, ico('km', Math.round(s / 1000)), 0.072); plate(x, y + 0.52, z, yaw + Math.PI, 0.26, 0.26, ico('km', Math.round((e.len - s) / 1000) || 1), 0.072); COL.addCircle(x, z, 0.2, y - 1, y + 0.9); cnt('km'); } }
-    }
-    // 2b. to'siqlar: tik jarlik yoki ko'prik oldida (har 4 m ustun, metall to'lqinli taxta)
+  // chekkada k nuqtadagi burilish burchagi (±5 namuna oralig'ida)
+  const bendAt = (e, k) => { const hq = (q) => { const i = e.start + clamp(k + q, 0, e.count - 1); return Math.atan2(R.tx[i], R.tz[i]); }; let b = hq(5) - hq(-5); return Math.abs(Math.atan2(Math.sin(b), Math.cos(b))); };
+  // 2b. to'siqlar (panjara): tik jarlik, suv yoki ko'prik oldida (har 4 m ustun, metall to'lqinli taxta) — asosiy va tog' yo'llarida
+  const guardrails = (e) => {
     for (const sd of [1, -1]) {
       let run = [];
       const flush = () => { if (run.length >= 4) { for (let q = 0; q < run.length; q++) { const [x, y, z] = run[q]; put(x, y, z, 0, (g) => { g.color(0x7a7e86).box(0, 0.38, 0, 0.1, 0.76, 0.08); }); if (q) { const [ax, ay, az] = run[q - 1], L = Math.hypot(x - ax, z - az), yaw = Math.atan2(x - ax, z - az), pit = Math.atan2(y - ay, L); put((x + ax) / 2, (y + ay) / 2, (z + az) / 2, yaw, (g) => { g.rotX(-pit); g.color(0xc4c8cc).box(0, 0.6, 0, 0.06, 0.32, L + 0.08); g.color(0x9a9ea6).box(0, 0.6, 0, 0.075, 0.07, L + 0.1); }); COL.addSeg(ax, az, x, z, 0.12, Math.min(ay, y) - 0.6, Math.max(ay, y) + 0.8); } } cnt('tosiq'); at('tosiq', run[0][0], run[0][2], 0); } run = []; };
       for (let k = 2; k < e.count - 2; k++) {
         const i = e.start + k, x0 = R.x[i], z0 = R.z[i], tx = R.tx[i], tz = R.tz[i], off = R.hw[i] + 0.95, x = x0 - tz * off * sd, z = z0 + tx * off * sd;
-        let need = false; if (!R.bridge[i] && !inPlace(x0, z0, 20)) { const fx = x0 - tz * (R.hw[i] + 4) * sd, fz = z0 + tx * (R.hw[i] + 4) * sd; need = gy(fx, fz) < roadY(i) - 2.4 || T.waterY(fx, fz) > gy(fx, fz) + 0.3; for (let q = 1; q <= 6 && !need; q++) if ((R.bridge[i + q] && k + q < e.count) || (R.bridge[i - q] && k - q >= 0)) need = true; }
+        let need = false; if (!R.bridge[i] && !inPlace(x0, z0, 20)) { const pr = (d) => gy(x0 - tz * (R.hw[i] + d) * sd, z0 + tx * (R.hw[i] + d) * sd); const f4 = pr(4);
+          // yaqin jarlik (4 m da −2.4 m), 14 m da chuqur pastlik yoki suv; tog' yo'lida (type 1) tekislangan tokcha keng — qiyalik 30/45 m dan tekshiriladi
+          need = f4 < roadY(i) - 2.4 || pr(14) < roadY(i) - 9 || T.waterY(x0 - tz * (R.hw[i] + 4) * sd, z0 + tx * (R.hw[i] + 4) * sd) > f4 + 0.3
+            || (e.type === 1 && (pr(30) < roadY(i) - 9 || pr(45) < roadY(i) - 16));
+          for (let q = 1; q <= 6 && !need; q++) if ((R.bridge[i + q] && k + q < e.count) || (R.bridge[i - q] && k - q >= 0)) need = true; }
         if (need && roadClear(x, z, 0.4)) run.push([x, Math.max(roadY(i), gy(x, z)) - 0.05, z]); else flush();
       }
       flush();
     }
+  };
+  for (const e of edges) if (e.type === 1) guardrails(e);
+  for (const e of edges) {
+    if (e.type !== 0) continue;
+    // 2a. ustunchalar (to'g'rida har 48 m, burilishlarda har 16 m — yo'l chekkasi uzoqdan o'qiladi) va kilometr toshlari
+    for (let k = 3; k < e.count - 3; k++) {
+      const i = e.start + k, s = k * 4; if (R.bridge[i]) continue; const x0 = R.x[i], z0 = R.z[i], tx = R.tx[i], tz = R.tz[i];
+      if (inPlace(x0, z0, 40)) continue;
+      if (k % (bendAt(e, k) > 0.3 ? 4 : 12) === 0) for (const sd of [1, -1]) { const off = R.hw[i] + 2.1, x = x0 - tz * off * sd, z = z0 + tx * off * sd; if (!dry(x, z) || !roadClear(x, z, 1.4)) continue; const y = gy(x, z);
+        put(x, y, z, Math.atan2(tx, tz), (g, gl) => { g.color(0xeceee8).box(0, 0.5, 0, 0.11, 1.0, 0.11, { tx: 0.8, tz: 0.8 }); g.color(0x1c1c1e).box(0, 0.84, 0, 0.115, 0.2, 0.115); gl.mask(-1); gl.color(sd > 0 ? 0xffa21a : 0xf4f4f4).box(0, 0.84, -0.06, 0.07, 0.13, 0.012); gl.color(sd > 0 ? 0xf4f4f4 : 0xffa21a).box(0, 0.84, 0.06, 0.07, 0.13, 0.012); gl.mask(0); }); cnt('ustuncha'); }
+      if (s % 1000 === 0 && s > 0) { const off = R.hw[i] + 2.5, x = x0 - tz * off, z = z0 + tx * off; if (dry(x, z) && roadClear(x, z, 1.5) && !solidNear(x, z, 0.8)) { const y = gy(x, z), yaw = Math.atan2(-tx, -tz); put(x, y, z, yaw, (g) => { g.color(0xe8e6de).box(0, 0.42, 0, 0.32, 0.84, 0.16); g.color(0xc8201a).box(0, 0.88, 0, 0.34, 0.1, 0.18); }); plate(x, y + 0.52, z, yaw, 0.26, 0.26, ico('km', Math.round(s / 1000)), 0.072); plate(x, y + 0.52, z, yaw + Math.PI, 0.26, 0.26, ico('km', Math.round((e.len - s) / 1000) || 1), 0.072); COL.addCircle(x, z, 0.2, y - 1, y + 0.9); cnt('km'); } }
+    }
+    guardrails(e);
     // 2c. yog'och elektr ustunlari va osilgan simlar (chap tomonda, ~48 m oraliq)
     let prev = null;
     for (let k = 6; k < e.count - 6; k += 12) {

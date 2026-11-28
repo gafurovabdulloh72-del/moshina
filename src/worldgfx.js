@@ -272,7 +272,7 @@ float yFu; float yFv;
 float yRoadSand(vec3 wp){ return clamp(vB0.w * 1.2 + vB1.z * 0.35 + smoothstep(4.0, 2.0, wp.y) * (1.0 - step(1.5, vAx.x * 100.0 - 10.0)), 0.0, 1.0); }
 float yRoad(vec3 wp, vec3 nW, float dist, out vec3 rA, out float rR, out float rH){
   float u = vRd.x, v = vRd.y, au = abs(u), endD = abs(vRd.w), track = step(0.5, vRd.z);
-  float hw = mix(5.0, 3.3, track);
+  float hw = mix(6.2, 4.1, track); // terrain.js hw bilan bir xil (kengaytirilgan yo'llar)
   vec2 p = wp.xz;
   vec4 D = yTex(tYN, p, 0.21, YR4, vec2(0.7, 0.1));            // 4.8 m
   vec4 F = yTex(tYN, p, 4.3, YR1, vec2(0.33, 0.6));             // 0.23 m — tosh donlari
@@ -310,10 +310,10 @@ float yRoad(vec3 wp, vec3 nW, float dist, out vec3 rA, out float rR, out float r
     cr = max(cr, ed * smoothstep(0.9 - fG, 0.9 + fG, F.g) * min(1.0, 0.04 / max(fG, 1e-4)));
     cr *= 1.0 - rpat * 0.8;
     ac = mix(ac, vec3(0.035, 0.034, 0.033), cr * 0.6);
-    // bo'yoq: o'rtadagi uzuq chiziq va chetdagi chiziqlar — yuvilgan
+    // bo'yoq: o'rtada ikki yo'nalishni ajratuvchi UZLUKSIZ qo'sh chiziq, chetlarda oq chet chiziqlari — yuvilgan
     float paintWear = smoothstep(0.3, 0.7, F.r * 0.4 + D.a * 0.5 + L.r * 0.4 - 0.15) * mk;
-    float cl = yLineF(u, 0.0, 0.12, yFu) * step(fract(v / 12.0), 0.33);
-    float el = yLineF(au, hw - 0.45, 0.12, yFu);
+    float cl = max(yLineF(u, -0.17, 0.11, yFu), yLineF(u, 0.17, 0.11, yFu));
+    float el = yLineF(au, hw - 0.5, 0.13, yFu);
     float paint = max(cl, el) * paintWear * (1.0 - rpat) * (1.0 - smoothstep(0.1, 0.5, yS));
     ac = mix(ac, vec3(0.5, 0.49, 0.45), paint * 0.7);
     // shag'al yoqa
@@ -350,7 +350,7 @@ float yRoad(vec3 wp, vec3 nW, float dist, out vec3 rA, out float rR, out float r
 // arzon yo'l (0-daraja): bitta tekstura, asfalt + bo'yoq + yoqa, dala yo'li izlari
 float yRoadLo(vec3 wp, out vec3 rA, out float rR, out float dr){
   float u = vRd.x, v = vRd.y, au = abs(u), endD = abs(vRd.w), track = step(0.5, vRd.z);
-  float hw = mix(5.0, 3.3, track);
+  float hw = mix(6.2, 4.1, track);
   vec4 D = yTexL(tYN, wp.xz, 0.21, YR4, vec2(0.7, 0.1)); dr = D.r;
   float mk = smoothstep(9.0, 22.0, endD), jn = 1.0 - mk, sand = yRoadSand(wp), m, rough;
   vec3 dirt = vColor * vec3(0.78, 0.74, 0.7) * (0.8 + 0.4 * D.r), c;
@@ -358,7 +358,7 @@ float yRoadLo(vec3 wp, out vec3 rA, out float rR, out float dr){
     float edge = mix(hw - 0.15 + (D.b - 0.44) * 0.6, hw + 1.8, jn * jn), asp = 1.0 - smoothstep(edge - 0.1, edge + 0.1, au);
     float wheel = smoothstep(0.55, 0.25, abs(abs(au - hw * 0.5) - 0.85)) * mk;
     vec3 ac = vec3(0.1, 0.095, 0.085) * (0.85 + 0.3 * D.r); ac = mix(ac, ac * 0.75, wheel * 0.5);
-    float paint = max(yLineF(u, 0.0, 0.12, yFu) * step(fract(v / 12.0), 0.33), yLineF(au, hw - 0.45, 0.12, yFu)) * mk * smoothstep(0.3, 0.6, D.a + 0.15) * (1.0 - smoothstep(0.1, 0.5, yS));
+    float paint = max(max(yLineF(u, -0.17, 0.11, yFu), yLineF(u, 0.17, 0.11, yFu)), yLineF(au, hw - 0.5, 0.13, yFu)) * mk * smoothstep(0.3, 0.6, D.a + 0.15) * (1.0 - smoothstep(0.1, 0.5, yS));
     ac = mix(ac, vec3(0.5, 0.49, 0.45), paint * 0.7);
     c = mix(mix(dirt, vec3(0.3, 0.28, 0.25), 0.35), ac, asp); rough = mix(0.95, 0.85, asp);
     m = 1.0 - smoothstep(hw + 0.12 + jn * jn * 2.0, hw + 0.42 + jn * jn * 2.0, au + (D.b - 0.44) * 0.35);
