@@ -414,6 +414,12 @@ Hamma ish bitta joyda — **💼 Ish e'lonlari** (telefon → 📋 E'lonlar, pau
 
 ---
 
+### 2.20. Yangi transportlar va yovvoyi tabiat
+
+**Uch yangi transport** (jami 25): **Tuk-tuk** — uch g'ildirakli yuk mototaksisi (arzon, 62 km/soat, soyabonli kabina, o'ziga xos «tuk-tuk» ovozi); **Kabriolet** — usti ochiq retro mashina (xrom romlar, salon kamerasida tepada osmon); **Sport-moto** — to'liq obtekatelli katta yo'l mototsikli, 285 km/soat. Sinov: `npm run test:transport`.
+
+**Yovvoyi tabiat** (`src/tabiat.js`): o'rmonlarda 5 kiyik podasi (hurkib qochadi, kechasi faralarda ko'zlari yaltiraydi, tez kelsangiz yo'ldan sakrab o'tadi; urilsa mashina sekinlashadi, kiyik yiqilib turib ketadi), o'tloqlarda iniga yashirinadigan quyonlar, qishloqlarda ergashadigan va mashinaga vovullaydigan itlar, kechasi tulki, kunduzi suv bo'yida ninachilar. 300 m dan nari hayvonlar «uxlaydi», gfx=0 da soni kamayadi. Sinov: `npm run test:tabiat`.
+
 ### 2.19. Haydash yordamchilari va katta manzara
 
 **Haydash yordamchilari** (`src/haydash.js`): [K] kruiz-kontrol tezlikni ushlab turadi (tormoz/gaz bosilsa o'chadi, HUDda «KRUIZ 90» chipi, telefonda ekran tugmasi); yonboshlab qolganda 3 soniyadan keyin «[R] — o'nglash» taklifi; radarga ~170 m qolganda oltin chegarasi bir marta aytiladi; GPS marshrutida keskin burilishdan 30–95 m oldin yo'nalish strelkasi; drift chellenjida jonli «DRIFT +N xKombo»; taksida manzilgacha masofa HUDda. Sozlamalarda: «Orqaga yurishda kamera orqaga qaraydi» (standart o'chiq, `set.rearCam`) va telefonda «Rul sezgirligi» (Sekin/O'rta/Tez, `set.steerK`). Fizika katta tezlikda yaxshilangan: rul ~20% jonliroq (sMax /16), 50 km/soatdan yuqorida sirpanishga qarshi barqarorlik yordami (qo'l tormozida o'chadi), aero bosim kuchaytirilgan; yo'llar kengaytirilgan (asosiy hw 6.2, qishloq 4.1). Sinov: `npm run test:imkoniyat`.
@@ -532,7 +538,7 @@ shots/        sinov skrinshotlari (git'da yo'q)
 | `sky.js` | osmon, quyosh/oy, yulduzlar, bulutlar, yoritish va tuman |
 | `gfx.js` | post-ishlov (bloom, rang, MSAA), suv sheyderi, osmon aksi (PMREM), sifat pog'onalari |
 | `physics.js` | transport fizikasi (`Car`, `DEF_SPEC`), avtopilot (`Autopilot`) |
-| `vehicles.js` | 22 transport: `VEHICLES` (narx, ta'rif, fizik `spec`) va protsedura modellari (`buildVehicle`) |
+| `vehicles.js` | 25 transport: `VEHICLES` (narx, ta'rif, fizik `spec`) va protsedura modellari (`buildVehicle`) |
 | `carmodel.js` | Sayohat jipining modeli, bo'yoqlar (`PAINTS`) |
 | `damage.js` | shikast: zonalar, dvigatel, balonlar, korpus deformatsiyasi, qismlarning uzilishi |
 | `player.js` | piyoda qahramon: yurish, yugurish, sakrash, suzish, to'qnashuv |
@@ -652,7 +658,7 @@ O'yin `window.G` orqali ochiq. Sahifa yuklanishidan oldin `window.__TEST = true`
 
 | Buyruq | Nimani tekshiradi | Vaqt |
 |---|---|---|
-| `npm test` | 22 transport fizikasi (tinch holat, tezlanish, eng yuqori tezlik, tormoz, burilish, 4 daqiqalik tasodifiy haydash) va rulning qaytishi. Natija jadval bo'lib chiqadi: `top 121/121`, `bad0 flips0` | ~4 s |
+| `npm test` | 25 transport fizikasi (tinch holat, tezlanish, eng yuqori tezlik, tormoz, burilish, 4 daqiqalik tasodifiy haydash) va rulning qaytishi. Natija jadval bo'lib chiqadi: `top 121/121`, `bad0 flips0` | ~4 s |
 | `npm run test:poyga` | cheksiz poyga (darvoza yo'lda, vaqt to'ladi, tugaydi, rekord, qayta boshlash), yo'l egasi (vaqt, rekord saqlanadi, teskari yo'nalish, chellenjda sanalmaydi, «sizniki»), aylanma (aylanalar, marra, kubok, yulduz alohida), Yulduz yo'li, mahorat, oynalar, saqlov (eski saqlov ham) | ~4 daq |
 | `npm run test:roads` | avtopilot barcha yo'llarni ikki tomonga va katta halqani haydab chiqadi (`OK` / `FAIL`) | ~7 s |
 | `npm run test:smoke` | o'yin yuklanadi, 90 chellenj joyida, skrinshot | ~20 s |
@@ -686,7 +692,7 @@ node tools/probe.mjs -380,1920                # nuqtadagi balandlik va hudud
 
 Muhit o'zgaruvchilari: `NO_TEST=1` (oddiy rejim), `CHROME_PATH` (Chrome joyi), `SAFAR_GPU=1` (haqiqiy videokarta; busiz dasturiy SwiftShader — sekin, lekin natija hamma joyda bir xil).
 
-**v2 da tekshirilganlar:** yuklanish; v1 saqlovining ochilishi; 22 transportning barqarorligi; 14 ta oddiy poyga avtopilot bilan (yo'llarda toshlar turganda); cheksiz ishlar; urilish → pachoqlanish → motor o'chishi → evakuator → ta'mir; drift va sakrash mukofotlari; 50 ta piyoda imkoniyatning har biri (skript bilan); barcha oynalar va ✕ tugmasi; toshlarning har xil transportga ta'siri.
+**v2 da tekshirilganlar:** yuklanish; v1 saqlovining ochilishi; 25 transportning barqarorligi; 14 ta oddiy poyga avtopilot bilan (yo'llarda toshlar turganda); cheksiz ishlar; urilish → pachoqlanish → motor o'chishi → evakuator → ta'mir; drift va sakrash mukofotlari; 50 ta piyoda imkoniyatning har biri (skript bilan); barcha oynalar va ✕ tugmasi; toshlarning har xil transportga ta'siri.
 
 ---
 
@@ -731,7 +737,7 @@ Egasining talablari — har qanday o'zgarishda saqlanadi:
 | Yo'lda toshlar, mashina haqiqiydek ta'sirlansin | toshlar yer balandligiga qo'shiladi ("bump"); 482 tasi olib tashlanadi |
 | Vercel'ga joylash | statik paket, `vercel.json`, ulashish rasmi (`og.jpg`) |
 | Bosh menyu boshqacha bo'lsin | kinematik menyu |
-| Velosiped va yana 20 ga yaqin transport, pulga | 22 transport, salon |
+| Velosiped va yana 20 ga yaqin transport, pulga | 25 transport, salon |
 | GTA'dagidek piyoda odam; uy va uni yaxshilash | piyoda qahramon, 5 darajali uy |
 | "Shunga o'xshagan 50 ta imkoniyatni o'zing qo'sh" | 50 ta imkoniyat ([2.4](#24-piyoda-hayot--50-ta-imkoniyat)) |
 | Yaxshilik va sakrash uchun tanga | savob, sakrash va drift mukofotlari |

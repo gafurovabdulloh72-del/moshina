@@ -229,7 +229,7 @@ export class UI {
     const own = st.veh.own.length;
     m.innerHTML = `<div class="m-bar t"></div><div class="m-bar b"></div>
       <div class="m-left"><div class="m-kicker">OROL BO'YLAB KATTA SAYOHAT</div><h1 class="m-title">SAFAR</h1><div class="m-line"></div>
-        <p class="m-sub">Hayda. Kashf et. Yasha. — 22 transport · 16 manzil · ${g.acts.acts.length} chellenj · piyoda 50 ta imkoniyat</p>
+        <p class="m-sub">Hayda. Kashf et. Yasha. — ${VEHICLES.length} transport · 16 manzil · ${g.acts.acts.length} chellenj · piyoda 50 ta imkoniyat</p>
         <div class="m-btns">
           <button data-a="play" class="m-main"><span>▶</span>${fresh ? "O'yinni boshlash" : 'Davom etish'}</button>
           ${fresh ? '' : `<button data-a="new" class="sec"><span>↺</span>Yangi o'yin</button>`}
