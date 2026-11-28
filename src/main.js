@@ -32,6 +32,7 @@ import { initCoop } from './coop.js';
 import { initOnlineUI } from './onlineui.js';
 import { initObhavo } from './obhavo.js';
 import { initShahar } from './shahar.js';
+import { initManzara } from './manzara.js';
 import { initTadbir } from './tadbir.js';
 import { initHafta } from './hafta.js';
 import { initSuv } from './suv.js';
@@ -79,6 +80,7 @@ async function boot() {
   game.site = buildPlaces(scene, game);
   await step(0.7, "O'rmonlar ekilmoqda, toshlar terilmoqda…");
   game.props = buildProps(scene, game); game.detail = buildDetail(scene);
+  initManzara(game); // ufq tog'lari, dasht landmarklari, uzoq qushlar (daraxtlardan keyin — joy bo'shligi kollayderlardan tekshiriladi)
   await step(0.84, 'Transportlar tayyorlanmoqda…');
   game.world = { ground: T.ground, waterY: T.waterY };
   const car = (game.car = new Car(game.world));

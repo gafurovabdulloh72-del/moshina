@@ -297,8 +297,9 @@ export function buildDetails(scene, game, site) {
       for (let k = 2; k < e.count - 2; k++) {
         const i = e.start + k, x0 = R.x[i], z0 = R.z[i], tx = R.tx[i], tz = R.tz[i], off = R.hw[i] + 0.95, x = x0 - tz * off * sd, z = z0 + tx * off * sd;
         let need = false; if (!R.bridge[i] && !inPlace(x0, z0, 20)) { const pr = (d) => gy(x0 - tz * (R.hw[i] + d) * sd, z0 + tx * (R.hw[i] + d) * sd); const f4 = pr(4);
-          // yaqin jarlik (4 m da −2.4 m), tog' qiyaligi (tekislangan tokcha ortida, 9/14 m da chuqur pastlik) yoki suv
-          need = f4 < roadY(i) - 2.4 || pr(9) < roadY(i) - 5.5 || pr(14) < roadY(i) - 9 || T.waterY(x0 - tz * (R.hw[i] + 4) * sd, z0 + tx * (R.hw[i] + 4) * sd) > f4 + 0.3;
+          // yaqin jarlik (4 m da −2.4 m), 14 m da chuqur pastlik yoki suv; tog' yo'lida (type 1) tekislangan tokcha keng — qiyalik 30/45 m dan tekshiriladi
+          need = f4 < roadY(i) - 2.4 || pr(14) < roadY(i) - 9 || T.waterY(x0 - tz * (R.hw[i] + 4) * sd, z0 + tx * (R.hw[i] + 4) * sd) > f4 + 0.3
+            || (e.type === 1 && (pr(30) < roadY(i) - 9 || pr(45) < roadY(i) - 16));
           for (let q = 1; q <= 6 && !need; q++) if ((R.bridge[i + q] && k + q < e.count) || (R.bridge[i - q] && k - q >= 0)) need = true; }
         if (need && roadClear(x, z, 0.4)) run.push([x, Math.max(roadY(i), gy(x, z)) - 0.05, z]); else flush();
       }
