@@ -424,8 +424,9 @@ Hamma ish bitta joyda — **💼 Ish e'lonlari** (telefon → 📋 E'lonlar, pau
 | A / D | burilish |
 | Probel | qo'l tormozi — drift |
 | Shift | nitro |
+| K | kruiz-kontrol — hozirgi tezlikni ushlab turadi (gaz/tormoz bosilsa o'chadi) |
 | F | transportdan tushish |
-| R | yo'lga qaytarish |
+| R | yo'lga qaytarish (ag'darilib qolganda — o'nglash) |
 | H / L | signal / faralar |
 | Z | avariya chirog'i (ikkala burilish chirog'i) |
 | T | evakuator (motor o'chganda) |

@@ -46,6 +46,7 @@ import { initBoyoq } from './boyoq.js';
 import { initUslub } from './uslub.js';
 import { initUy3 } from './uy3.js';
 import { initDaromad } from './daromad.js';
+import { initHaydash } from './haydash.js';
 
 const FIXED = 1 / 120, TEST = !!window.__TEST;
 const game = (window.G = { T, THREE, Autopilot, COL: COLL, mode: 'menu', time: 0, hour: 9.5, dayLen: 20 * 60, hooks: [], subN: 2, hudOn: true });
@@ -117,6 +118,7 @@ async function boot() {
   initBoyoq(game); initUslub(game); initKurash(game); // bo'yoq ustaxonasi va shina to'plamlari, uy uslubi (zamonaviy / an'anaviy hovli), Karvonsaroydagi kurash davrasi
   initUy3(game); // uy mayda detallari: ichki eshiklar, zina va balkon, hovli va garaj darvozalari, ayvon/zinapoyada yurish
   initDaromad(game); // ish e'lonlari va yangi daromad yo'llari: transport ishlari, piyoda ishlar, savdo va hunar, sarmoya; telefon «Daromad»
+  initHaydash(game); // haydash yordamchilari: kruiz-kontrol [K], o'nglash taklifi, radar ogohlantirishi, burilish strelkasi, orqaga kamera, rul sezgirligi
   game.applyQuality('boot'); resize();
   game.gfx.precompile(); // barcha sheyderlar yuklash paytida tayyorlanadi
   // videokarta konteksti yo'qolsa (drayver qayta ishga tushdi va h.k.) — kutamiz va qaytganda hammasini qayta tiklaymiz
@@ -205,7 +207,7 @@ function update(dt) {
   runKeys(game); // klaviatura va ekran tugmalari — controls.js jadvali bo'yicha
   const playing = g.mode === 'play' || g.mode === 'menu', foot = pl.onFoot;
   let inp = foot ? PARK : ZERO;
-  if (g.mode === 'play' && !foot) { inp = g.auto ? g.auto.input(car) : g.input.poll(); if (g.auto && g.auto.done) g.auto = null; if (g.act && g.act.state === 'count') inp = ZERO; if (inp.nitro && g.nitro < 0.03) inp = Object.assign({}, inp, { nitro: false }); }
+  if (g.mode === 'play' && !foot) { inp = g.auto ? g.auto.input(car) : g.haydash ? g.haydash.drive(g.input.poll()) : g.input.poll(); if (g.auto && g.auto.done) g.auto = null; if (g.act && g.act.state === 'count') inp = ZERO; if (inp.nitro && g.nitro < 0.03) inp = Object.assign({}, inp, { nitro: false }); }
   let alpha = 1;
   if (playing) {
     g.acc += dt; let n = 0;

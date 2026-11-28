@@ -8,6 +8,7 @@ export class Input {
     this.state = { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false };
     this.enabled = true;
     this.padButtons = [];
+    this.steerK = 1; // sensor rul sezgirligi (Sozlamalar → «Rul sezgirligi», haydash.js sinxronlaydi); faqat sensor kiritishga ta'sir qiladi
     addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
@@ -52,8 +53,9 @@ export class Input {
     }
     if (t.gas) thr = Math.max(thr, t.gas); if (t.brake) brk = Math.max(brk, t.brake);
     if (t.auto && !brk) thr = Math.max(thr, 1); // avto-gaz (telefon, sozlamalardan): tormoz bosilmaganda gaz o'zi bosiladi
-    if (t.steer) st = t.steer; if (t.hand) hb = true; if (t.nitro) ni = true;
-    if (t.jx) st = -t.jx; if (t.jy < 0) thr = Math.max(thr, -t.jy); if (t.jy > 0) brk = Math.max(brk, t.jy);
+    const sk = this.steerK || 1; // sensor rulga ko'paytma (klaviatura/geympadga tegilmaydi)
+    if (t.steer) st = Math.max(-1, Math.min(1, t.steer * sk)); if (t.hand) hb = true; if (t.nitro) ni = true;
+    if (t.jx) st = Math.max(-1, Math.min(1, -t.jx * sk)); if (t.jy < 0) thr = Math.max(thr, -t.jy); if (t.jy > 0) brk = Math.max(brk, t.jy);
     if (!this.enabled) { thr = 0; brk = 0; st = 0; hb = false; ni = false; }
     s.throttle = thr; s.brake = brk; s.steer = st; s.handbrake = hb; s.nitro = ni;
     return s;
