@@ -44,6 +44,7 @@ import { initMahorat } from './mahorat.js';
 import { initSir } from './sir.js';
 import { initKurash } from './kurash.js';
 import { initBoyoq } from './boyoq.js';
+import { initAks } from './aks.js';
 import { initUslub } from './uslub.js';
 import { initUy3 } from './uy3.js';
 import { initDaromad } from './daromad.js';
@@ -125,7 +126,7 @@ async function boot() {
   initQulay(game); initYutuq(game); // qulayliklar (yo'riqnoma, maslahatlar, yulduz chegaralari, qayta boshlash, interfeys o'lchami, saqlov ko'chirish, zaxira), kunlik uchlik va yutuqlar daftari
   initPoyga(game); initMahorat(game); // poygalar: cheksiz poyga, aylanma poygalar, yo'l egasi ([1]); Yulduz yo'li va transport mahorati (qulay/tryuk'dan keyin — ular ustiga quriladi)
   initSir(game); // mish-mishlar, aholi munosabati, qazilma maydoni va muzey, oltin muhrlar, kun vaqti ahamiyati
-  initBoyoq(game); initUslub(game); initKurash(game); // bo'yoq ustaxonasi va shina to'plamlari, uy uslubi (zamonaviy / an'anaviy hovli), Karvonsaroydagi kurash davrasi
+  initBoyoq(game); initAks(game); initUslub(game); initKurash(game); // bo'yoq ustaxonasi va shina to'plamlari, aksessuarlar do'koni (spoyler/naklejka/neon), uy uslubi (zamonaviy / an'anaviy hovli), Karvonsaroydagi kurash davrasi
   initUy3(game); // uy mayda detallari: ichki eshiklar, zina va balkon, hovli va garaj darvozalari, ayvon/zinapoyada yurish
   initDaromad(game); // ish e'lonlari va yangi daromad yo'llari: transport ishlari, piyoda ishlar, savdo va hunar, sarmoya; telefon «Daromad»
   initMaktab(game); // avtomaktab: imtihonlar maydonchasi (aerodrom yonida), 5 imtihon va haydovchilik guvohnomasi

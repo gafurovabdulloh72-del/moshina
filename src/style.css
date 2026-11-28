@@ -332,6 +332,10 @@ html.touch .ph-list>div{min-height:48px}
 .bq-pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .bq-fin{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.bq-fin button{padding:7px 4px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px}.bq-fin small{font-size:10.5px;opacity:.75;font-weight:600}
 .bq-sum{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13.5px}
+/* aksessuarlar tabi (aks.js): tugmalar telefonga sig'ishi uchun kenglikka qarab o'zi joylashadi */
+.bq-fin.ak{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.ak-num{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px}.ak-num b{min-width:34px;text-align:center;font-size:18px}.ak-num button{padding:4px 14px;font-size:16px;line-height:1}
+.bq-pal.ak-ne{display:flex;gap:6px}.bq-pal.ak-ne .bq-sw{width:44px}
 /* kurash (kurash.js) */
 #kur-hud{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:4;font:700 14px system-ui;color:#fff}
 #kur-hud .kr-top{display:flex;gap:14px;align-items:center;padding:8px 16px;border-radius:16px;background:rgba(10,14,24,.62);border:1px solid rgba(255,255,255,.14)}

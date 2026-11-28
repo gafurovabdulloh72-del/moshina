@@ -85,10 +85,22 @@ export function initBoyoq(game) {
     x(); const g = game;
     const render = () => {
       const s = B.saved(V.cur), d = B.draft || { hex: s.hex, fin: s.fin, tone: s.tone }, c = B.cost(d), v = vehById[V.cur];
+      const AK = g.aks, tab = AK ? AK.tab : 0;
       const sw = (hex, act, sel) => `<div class="bq-sw${sel ? ' sel' : ''}" data-a="${act}:${hex}" style="background:${hx(hex)}"></div>`;
-      w.innerHTML = `<h1>🎨 Bo'yoq ustaxonasi</h1>
-        <p class="sub">Rang va qoplamani tanlang — o'zgarish mashinaning o'zida ko'rinadi. To'lamaguningizcha hech narsa saqlanmaydi. Sizda 💰 ${som(st.money)} so'm.</p>
-        <div class="bq-veh">${V.own.map((id) => `<button data-a="veh:${id}" class="${id === V.cur ? '' : 'sec'}">${vehById[id].name}</button>`).join('')}</div>
+      const head = `<h1>🎨 Bo'yoq ustaxonasi</h1>
+        <p class="sub">${tab === 1 ? "Aksessuar tanlang — mashinada darhol ko'rinadi. To'lamaguningizcha hech narsa saqlanmaydi." : "Rang va qoplamani tanlang — o'zgarish mashinaning o'zida ko'rinadi. To'lamaguningizcha hech narsa saqlanmaydi."} Sizda 💰 ${som(st.money)} so'm.</p>
+        <div class="bq-veh">${V.own.map((id) => `<button data-a="veh:${id}" class="${id === V.cur ? '' : 'sec'}">${vehById[id].name}</button>`).join('')}</div>` +
+        (AK ? `<div class="tabs"><button data-a="atab:0" class="${tab === 0 ? '' : 'sec'}">🎨 Bo'yoq</button><button data-a="atab:1" class="${tab === 1 ? '' : 'sec'}">✨ Aksessuarlar</button></div>` : '');
+      if (tab === 1) { // aksessuarlar tabi (aks.js)
+        w.innerHTML = head + AK.html();
+        const r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '10px';
+        const pay = btn(AK.payLabel(), () => { if (AK.pay()) render(); }); pay.disabled = !AK.canPay(); r.appendChild(pay);
+        r.appendChild(btn('Asl holiga', () => { AK.revert(); render(); }, 'sec')); r.appendChild(btn('← Ustaxona', () => { AK.revert(); revert(); g.ui.open('garage', spot); }, 'sec')); w.appendChild(r);
+        g.ui.on(Object.assign(AK.on(render), { atab: (t) => { AK.tab = +t; render(); },
+          veh: (id) => { if (id === V.cur) return; AK.revert(); revert(); g.pickVehicle(id, spot && spot.x != null ? [spot.x, spot.z, 0] : null); render(); } }));
+        return;
+      }
+      w.innerHTML = head + `
         <h4 class="lbl">Asosiy rang <small>(${som(COLOR_COST)} so'm)</small></h4>
         <div class="bq-pal">${PALETTE.map((h) => sw(h, 'col', d.hex === h)).join('')}<label class="bq-pick" title="O'zim tanlayman"><input type="color" value="${hx(d.hex)}" data-k="col">🎯</label></div>
         <h4 class="lbl">Qoplama</h4>
@@ -102,7 +114,8 @@ export function initBoyoq(game) {
       r.appendChild(btn('Asl holiga', () => { revert(); render(); }, 'sec')); r.appendChild(btn('← Ustaxona', () => { revert(); g.ui.open('garage', spot); }, 'sec')); w.appendChild(r);
       for (const inp of w.querySelectorAll('input[type=color]')) inp.oninput = () => { const n = parseInt(inp.value.slice(1), 16); B.set(inp.dataset.k === 'tone' ? 'tone' : 'hex', n); clearTimeout(inp._t); inp._t = setTimeout(render, 250); };
       g.ui.on({ col: (h) => { B.set('hex', +h); render(); }, tone: (h) => { B.set('tone', h === '-' ? null : +h); render(); }, fin: (id) => { B.set('fin', id); render(); },
-        veh: (id) => { if (id === V.cur) return; revert(); g.pickVehicle(id, spot && spot.x != null ? [spot.x, spot.z, 0] : null); render(); } });
+        atab: (t) => { if (g.aks) { g.aks.tab = +t; render(); } },
+        veh: (id) => { if (id === V.cur) return; revert(); if (g.aks) g.aks.revert(); g.pickVehicle(id, spot && spot.x != null ? [spot.x, spot.z, 0] : null); render(); } });
     };
     render();
   };

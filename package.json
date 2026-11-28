@@ -42,7 +42,8 @@
     "test:transport": "node tools/shot.mjs tools/s_transport.js",
     "test:tabiat": "node tools/shot.mjs tools/s_tabiat.js",
     "test:avtomaktab": "node tools/shot.mjs tools/s_avtomaktab.js",
-    "test:avtodrom": "node tools/shot.mjs tools/s_avtodrom.js"
+    "test:avtodrom": "node tools/shot.mjs tools/s_avtodrom.js",
+    "test:tyuning": "node tools/shot.mjs tools/s_tyuning.js"
   },
   "dependencies": {
     "esbuild": "^0.28.2",
