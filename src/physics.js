@@ -31,8 +31,9 @@ export class Car {
     this.k = (m * G) / (4 * s.sag); const cc = Math.sqrt(this.k * m / 4); this.cComp = 0.894 * cc; this.cReb = 1.282 * cc; this.kStop = this.k * 5.5;
     this.restY = s.com;
     const ay = (r) => r + (s.free - s.sag) - s.com;
+    const wxF = s.wxF != null ? s.wxF : s.wx; // ixtiyoriy tor old iz (tuk-tuk: old ikki g'ildirak bitta joyda)
     this.wheels = [
-      { lx: s.wx, ly: ay(s.rF), lz: s.wzF, front: true, r: s.rF }, { lx: -s.wx, ly: ay(s.rF), lz: s.wzF, front: true, r: s.rF },
+      { lx: wxF, ly: ay(s.rF), lz: s.wzF, front: true, r: s.rF }, { lx: -wxF, ly: ay(s.rF), lz: s.wzF, front: true, r: s.rF },
       { lx: s.wx, ly: ay(s.rR), lz: -s.wzR, front: false, r: s.rR }, { lx: -s.wx, ly: ay(s.rR), lz: -s.wzR, front: false, r: s.rR },
     ].map((w) => ({ ...w, comp: s.sag, len: s.free - s.sag, on: false, slip: 0, surf: 0, spin: 0, cx: 0, cy: 0, cz: 0, load: 0, vlong: 0, vlat: 0 }));
     this.radius = s.rR;

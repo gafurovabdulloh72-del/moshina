@@ -18,9 +18,12 @@ export const ENGINES = {
   ralli: { w: ['sawtooth', 'square', 'sawtooth'], g: [0.5, 0.3, 0.24], r: [0.5, 1.5], idle: 33, span: 92, lp: [360, 2100, 950], q: 2.2, lfo: 0.25, ld: 0.32, vol: 1 },
   sport: { w: ['sawtooth', 'sawtooth', 'sawtooth'], g: [0.4, 0.32, 0.3], r: [2.0, 3.0], idle: 36, span: 100, lp: [620, 3600, 1200], q: 2.6, lfo: 0.25, ld: 0.1, vol: 0.9 }, // chinqiriq
   velo: { w: ['triangle', 'triangle', 'triangle'], g: [0.2, 0.1, 0.05], r: [2, 3], idle: 30, span: 60, lp: [800, 800, 0], q: 1, lfo: 0.5, ld: 0.2, vol: 0 }, // dvigatel yo'q
+  tuktuk: { w: ['square', 'square', 'square'], g: [0.5, 0.34, 0.14], r: [0.5, 1.01], idle: 22, span: 48, lp: [380, 1200, 600], q: 3.6, lfo: 1, ld: 0.8, vol: 1 }, // sekin baland «tuk-tuk-tuk»
+  retro: { w: ['sawtooth', 'triangle', 'square'], g: [0.46, 0.4, 0.12], r: [0.5, 1.0], idle: 27, span: 66, lp: [240, 1100, 550], q: 1.1, lfo: 0.25, ld: 0.4, vol: 0.95 }, // eski motor mayin guvillashi
+  motosport: { w: ['sawtooth', 'sawtooth', 'square'], g: [0.44, 0.34, 0.2], r: [0.5, 2.02], idle: 36, span: 118, lp: [520, 3400, 1100], q: 2.8, lfo: 0.25, ld: 0.14, vol: 0.95 }, // baland aylanadigan chinqiriq
 };
 const ENG_OF = { velo: 'velo', skuter: 'skuter', moto: 'moto', kart: 'kart', kvadro: 'kvadro', bagi: 'kvadro', traktor: 'dizel', yuk: 'dizel', otochar: 'dizel', avtobus: 'avtobus', muskul: 'v8', monstr: 'v8', pikap: 'v8',
-  xetch: 'shahar', sedan: 'shahar', limuzin: 'shahar', furgon: 'shahar', ralli: 'ralli', kupe: 'sport', super: 'sport', bolid: 'sport', jip: 'jip' };
+  xetch: 'shahar', sedan: 'shahar', limuzin: 'shahar', furgon: 'shahar', ralli: 'ralli', kupe: 'sport', super: 'sport', bolid: 'sport', jip: 'jip', tuktuk: 'tuktuk', kabriolet: 'retro', sportmoto: 'motosport' };
 export const engineOf = (id) => ENG_OF[id] || 'jip';
 export class Sound {
   constructor() { this.ctx = null; this.vol = 0.8; this.musicVol = 0.5; this.musicOn = true; this.ready = false; this.t = 0; this.nextBar = 0; this.bar = 0; this.amb = 0; }
