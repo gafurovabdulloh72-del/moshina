@@ -116,7 +116,7 @@ export function buildPlaces(scene, game) {
     st.light(lx + 1.5 * s, 4, lz + 1.5 * c, 0xfff0d0, 1.2);
     const [x, z] = st.w(lx + 5.5 * s, lz + 5.5 * c); return { x, z };
   };
-  const houseAt = (st, lx, lz, yaw, o) => { let r; const y = st.put(lx, lz, yaw, (g, gl) => { r = BK.house(g, gl, o); }); st.box(lx, lz, r.hx, r.hz, yaw, r.top + 3); const [x, z] = st.w(lx, lz); out.houses.push({ x, z, y: st.p.y + y, yaw: st.yaw + yaw, hx: r.hx, hz: r.hz }); return r; };
+  const houseAt = (st, lx, lz, yaw, o) => { let r; const y = st.put(lx, lz, yaw, (g, gl) => { r = BK.house(g, gl, o); g.color(0x938878).box(0, -0.78, 0, r.hx * 2 + 0.22, 1.7, r.hz * 2 + 0.22); }); st.box(lx, lz, r.hx, r.hz, yaw, r.top + 3); const [x, z] = st.w(lx, lz); out.houses.push({ x, z, y: st.p.y + y, yaw: st.yaw + yaw, hx: r.hx, hz: r.hz }); return r; };
   const rnd = (st, a) => a[(st.rng() * a.length) | 0];
 
   // ===== 1. Bog'iston qishlog'i =====
