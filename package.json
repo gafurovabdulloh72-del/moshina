@@ -39,7 +39,8 @@
     "test:uy": "node tools/shot.mjs tools/s_uy.js",
     "test:imkoniyat": "node tools/shot.mjs tools/s_imkoniyat.js",
     "test:manzara": "node tools/shot.mjs tools/s_manzara.js",
-    "test:transport": "node tools/shot.mjs tools/s_transport.js"
+    "test:transport": "node tools/shot.mjs tools/s_transport.js",
+    "test:tabiat": "node tools/shot.mjs tools/s_tabiat.js"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

@@ -48,6 +48,7 @@ import { initUslub } from './uslub.js';
 import { initUy3 } from './uy3.js';
 import { initDaromad } from './daromad.js';
 import { initHaydash } from './haydash.js';
+import { initTabiat } from './tabiat.js';
 
 const FIXED = 1 / 120, TEST = !!window.__TEST;
 const game = (window.G = { T, THREE, Autopilot, COL: COLL, mode: 'menu', time: 0, hour: 9.5, dayLen: 20 * 60, hooks: [], subN: 2, hudOn: true });
@@ -105,6 +106,7 @@ async function boot() {
   initObhavo(game); initShahar(game); initTadbir(game); // ob-havo va taqvim, gavjum ko'chalar (svetofor, piyodalar), tadbirlar (to'y, bozor, Navro'z)
   initHayot3(game); // kundalik hayot 3: biznes, uy kengaytmalari va garaj, charchoq va kun rejasi, qishloq topshiriqlari
   initSuv(game); // qayiqlar (Bandargoh, Ko'zgu ko'l) va Cho'qqidan deltaplan
+  initTabiat(game); // yovvoyi tabiat: kiyik podalari, quyonlar, qishloq itlari, tungi tulki, ninachilar
   // boshlang'ich joy: yangi o'yin — uy oldida
   if (st.pos && !st.fresh) { car.place(st.pos[0], st.pos[1], st.pos[2]); game.hour = st.hour || 9.5; }
   else car.place(home.park[0], home.park[1], home.parkYaw);
