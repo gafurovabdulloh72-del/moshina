@@ -414,6 +414,12 @@ Hamma ish bitta joyda — **💼 Ish e'lonlari** (telefon → 📋 E'lonlar, pau
 
 ---
 
+### 2.19. Haydash yordamchilari va katta manzara
+
+**Haydash yordamchilari** (`src/haydash.js`): [K] kruiz-kontrol tezlikni ushlab turadi (tormoz/gaz bosilsa o'chadi, HUDda «KRUIZ 90» chipi, telefonda ekran tugmasi); yonboshlab qolganda 3 soniyadan keyin «[R] — o'nglash» taklifi; radarga ~170 m qolganda oltin chegarasi bir marta aytiladi; GPS marshrutida keskin burilishdan 30–95 m oldin yo'nalish strelkasi; drift chellenjida jonli «DRIFT +N xKombo»; taksida manzilgacha masofa HUDda. Sozlamalarda: «Orqaga yurishda kamera orqaga qaraydi» (standart o'chiq, `set.rearCam`) va telefonda «Rul sezgirligi» (Sekin/O'rta/Tez, `set.steerK`). Fizika katta tezlikda yaxshilangan: rul ~20% jonliroq (sMax /16), 50 km/soatdan yuqorida sirpanishga qarshi barqarorlik yordami (qo'l tormozida o'chadi), aero bosim kuchaytirilgan; yo'llar kengaytirilgan (asosiy hw 6.2, qishloq 4.1). Sinov: `npm run test:imkoniyat`.
+
+**Katta manzara** (`src/manzara.js`, `details.js`, `worldgfx.js`): asosiy yo'llarda uzluksiz qo'sh ajratuvchi va oq chet chiziqlari; burilishlarda reflektor ustunchalar; tog' yo'llarida himoya panjaralari (urilsa to'xtatadi); ufqda 3 qatlam uzoq tog' sileti (kamera bilan yuradi, tunda qorayadi, gfx=0 da kamayadi); Bog'istonga kiraveradigan 3 yo'lda darvoza-arka («BOG'ISTON» banneri, bayroqlar); dashtda yo'nalik beruvchi landmarklar — ulkan chinor, suv minorasi, molxona, don siloslari, qorovul minorasi, qanoti aylanadigan eski tegirmon; balandda qushlar galasi. Sinov: `npm run test:manzara`.
+
 ## 3. Boshqaruv
 
 ![Haydash paytidagi panel](docs/img/haydash-paneli.jpg)
