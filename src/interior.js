@@ -316,7 +316,8 @@ export function initInterior(game) {
   IN.enter = (kind, ret) => {
     if (kind === 'home' && (H.lvl !== game.state.home.lvl || H.sty !== ((game.state.home.style | 0) === 1 && game.state.home.lvl >= 2 ? 1 : 0))) buildHome(game.state.home.lvl);
     const I = kind === 'home' ? H : kind === 'shop' ? S : IN.X[kind]; fadeFlash(); { const J = cur(); if (J) J.lit = IN.lights; }
-    IN.ret = ret || [pl.p[0], pl.p[2], pl.yaw + Math.PI]; IN.inside = kind; IN.lights = I.lit !== false; // chiroq holati har ichki makonniki alohida (uyda o'chirilgan chiroq do'konni qorong'i qilmaydi) for (const J of [H, S, ...Object.values(IN.X)]) J.grp.visible = J === I;
+    IN.ret = ret || [pl.p[0], pl.p[2], pl.yaw + Math.PI]; IN.inside = kind; IN.lights = I.lit !== false; // chiroq holati har ichki makonniki alohida (uyda o'chirilgan chiroq do'konni qorong'i qilmaydi)
+    for (const J of [H, S, ...Object.values(IN.X)]) J.grp.visible = J === I;
     pl.place(I.o[0] + I.entry[0], I.o[2] + I.entry[1], I.entry[2]); pl.sit = false; pl.emote = null;
     shopkeeper.root.visible = kind === 'shop'; if (kind === 'shop') { shopkeeper.root.position.set(S.keeper[0], S.keeper[1], S.keeper[2]); shopkeeper.root.rotation.y = Math.PI; }
     tvMesh.visible = kind === 'home' && !!H.tv; if (H.tv) { tvMesh.position.set(H.tv[0], H.tv[1], H.tv[2] + 0.034); tvMesh.rotation.y = 0; }

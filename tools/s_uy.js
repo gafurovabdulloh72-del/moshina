@@ -40,6 +40,10 @@ export default async ({ page, shot: shot0 }) => {
   await ev(`(() => { const d = U3.doors[0]; G.player.place(d.cx - 0.9, d.cz - 0.3, 0.5); G.sim(1.0); G.cam.yawOff = 0.6; G.advance(0.4); return 1; })()`);
   await shot('uy_door');
 
+  // 6b. ichki makon ko'rinadi: kirishda devorlar chiziladi (grp.visible), chiqishda yashirinadi — «suv ustida qolib ketish» xatosi qaytmasin
+  r = await ev(`(() => { IN.exit(); G.sim(0.2); G.hayot.enterHome(); G.sim(0.2); const a = IN.H.grp.visible; IN.exit(); G.sim(0.2); const b = IN.H.grp.visible; G.hayot.enterHome(); G.sim(0.2); return { a, b, c: IN.H.grp.visible }; })()`);
+  T_('interior-visible', r.a === true && r.b === false && r.c === true, r);
+
   // 7. xona almashganda kamera sakramaydi va xonadan chiqmaydi (yashash xonasi → yotoqxona)
   r = await ev(`(() => { const I = IN.H, o = I.o, dr = I.doors.find((q) => q.ax === 'z' && !q.exit), x = o[0] + (dr.a + dr.b) / 2; G.player.place(x, o[2] + dr.c - 1.4, 0); G.sim(0.8); let jump = 0, prev = G.camera.position.clone(), out = 0;
     for (let i = 0; i < 160; i++) { const p = G.player; p.v[0] = 0; p.v[2] = 2.2; G.sim(1 / 60); const c = G.camera.position; jump = Math.max(jump, c.distanceTo(prev)); prev = c.clone(); const b = I.box; if (c.x < o[0] + b[0] - 0.01 || c.x > o[0] + b[2] + 0.01 || c.z < o[2] + b[1] - 0.01 || c.z > o[2] + b[3] + 0.01 || c.y > o[1] + I.h) out++; }
