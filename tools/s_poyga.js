@@ -9,7 +9,7 @@ export default async ({ page, shot }) => {
   await page.evaluate(() => { localStorage.clear(); }); await reload();
   await page.evaluate(() => { window._save = G.save; G.save = () => {}; G.state.money = 5000; G.mode = 'play'; });
 
-  await T('tuzilish: 5 aylanma, 50 bo\'lak, ilgaklar', `(()=>{ const P=G.poyga, H=G.mahorat; return { ok: !!P && !!H && P.circs.length===5 && P.segs.length===50 && P.circs.every(a=>a._p.length>200 && a.lapEnd.length===a.laps && a.lapEnd[a.laps-1]===a._p.length-1) && G.maxStars===270, laps:P.circs.map(a=>[a.id,a.laps,Math.round(a.lapLen)]) }; })()`);
+  await T('tuzilish: 5 aylanma, 50 bo\'lak, ilgaklar', `(()=>{ const P=G.poyga, H=G.mahorat; return { ok: !!P && !!H && P.circs.length===5 && P.segs.length===50 && P.circs.every(a=>a._p.length>200 && a.lapEnd.length===a.laps && a.lapEnd[a.laps-1]===a._p.length-1) && G.maxStars===285, laps:P.circs.map(a=>[a.id,a.laps,Math.round(a.lapLen)]) }; })()`);
 
   // ---------- 1. Cheksiz poyga ----------
   await T('cheksiz: boshlanadi, darvoza yo\'lda', `(()=>{ const R=G.T.roads, e=R.edges.find(q=>q.key==='e1'), i=e.start+60; G.car.place(R.x[i],R.z[i],Math.atan2(R.tx[i],R.tz[i])); G.prevP=G.car.p.slice(); G.sim(0.1);
@@ -54,7 +54,7 @@ export default async ({ page, shot }) => {
   await T('mahorat: masofa nishoni (haydab)', `(()=>{ G.ui.close(); G.mode='play'; const H=G.mahorat, id=G.state.veh.cur, m=H.rec(id); m.km=9985; const b0=m.b, m0=G.state.money; const r=${drive('e1', false, 18)}; return { ok: (m.b & 1) && !(b0 & 1) && m.km>=10000 && G.state.money-m0>=100 && H.count(id)>=1, km:Math.round(m.km), b:m.b, top:m.top, tb:Math.round(m.tb) }; })()`);
   await T('mahorat: medal nishoni Sovrinlardan, «Usta» belgisi', `(()=>{ const H=G.mahorat, id=G.state.veh.cur, m=H.rec(id); const rad=G.acts.acts.find(x=>x.cat==='radar'); G.tryuk.record(rad, 400, id); const g1=H.check(id); m.dr=3200; m.tb=3100; m.top=999; const m0=G.state.money; const g2=H.check(id);
     return { ok: (m.b & 2) && H.count(id)===5 && m.u===1 && G.state.money-m0>=2*100+400 && /Usta/.test(document.getElementById('banner').textContent), g1, g2 }; })()`);
-  await T('mahorat: ustaxona kartasida va oynada', `(()=>{ const pt=G.points.find(p=>p.kind==='garage'); G.ui.gtab=1; G.ui.open('garage', pt); const c=document.querySelector('#screen .mh-line'); const t1=c && c.textContent, sel=document.querySelector('#screen .card.veh.sel .mh-line'); G.ui.open('poyga',{tab:'mah'}); const rows=document.querySelectorAll('.mh-tab tr').length; G.advance(0.05);  return { ok: !!c && /Mahorat/.test(t1) && !!sel && /5\\/5/.test(sel.textContent) && /Usta/.test(sel.textContent) && rows===23, t1, sel:sel&&sel.textContent, rows }; })()`);
+  await T('mahorat: ustaxona kartasida va oynada', `(()=>{ const pt=G.points.find(p=>p.kind==='garage'); G.ui.gtab=1; G.ui.open('garage', pt); const c=document.querySelector('#screen .mh-line'); const t1=c && c.textContent, sel=document.querySelector('#screen .card.veh.sel .mh-line'); G.ui.open('poyga',{tab:'mah'}); const rows=document.querySelectorAll('.mh-tab tr').length; G.advance(0.05);  return { ok: !!c && /Mahorat/.test(t1) && !!sel && /5\\/5/.test(sel.textContent) && /Usta/.test(sel.textContent) && rows===26, t1, sel:sel&&sel.textContent, rows }; })()`);
   await snap('mah');
 
   // ---------- 6. Oynalar va tugmalar ----------
