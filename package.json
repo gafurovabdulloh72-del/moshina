@@ -38,7 +38,8 @@
     "test:mebel": "node tools/shot.mjs tools/s_mebel.js",
     "test:uy": "node tools/shot.mjs tools/s_uy.js",
     "test:imkoniyat": "node tools/shot.mjs tools/s_imkoniyat.js",
-    "test:manzara": "node tools/shot.mjs tools/s_manzara.js"
+    "test:manzara": "node tools/shot.mjs tools/s_manzara.js",
+    "test:avtomaktab": "node tools/shot.mjs tools/s_avtomaktab.js"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

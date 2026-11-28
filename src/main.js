@@ -48,6 +48,7 @@ import { initUslub } from './uslub.js';
 import { initUy3 } from './uy3.js';
 import { initDaromad } from './daromad.js';
 import { initHaydash } from './haydash.js';
+import { initMaktab } from './maktab.js';
 
 const FIXED = 1 / 120, TEST = !!window.__TEST;
 const game = (window.G = { T, THREE, Autopilot, COL: COLL, mode: 'menu', time: 0, hour: 9.5, dayLen: 20 * 60, hooks: [], subN: 2, hudOn: true });
@@ -124,6 +125,7 @@ async function boot() {
   initBoyoq(game); initUslub(game); initKurash(game); // bo'yoq ustaxonasi va shina to'plamlari, uy uslubi (zamonaviy / an'anaviy hovli), Karvonsaroydagi kurash davrasi
   initUy3(game); // uy mayda detallari: ichki eshiklar, zina va balkon, hovli va garaj darvozalari, ayvon/zinapoyada yurish
   initDaromad(game); // ish e'lonlari va yangi daromad yo'llari: transport ishlari, piyoda ishlar, savdo va hunar, sarmoya; telefon «Daromad»
+  initMaktab(game); // avtomaktab: imtihonlar maydonchasi (aerodrom yonida), 5 imtihon va haydovchilik guvohnomasi
   initHaydash(game); // haydash yordamchilari: kruiz-kontrol [K], o'nglash taklifi, radar ogohlantirishi, burilish strelkasi, orqaga kamera, rul sezgirligi
   game.applyQuality('boot'); resize();
   game.gfx.precompile(); // barcha sheyderlar yuklash paytida tayyorlanadi
