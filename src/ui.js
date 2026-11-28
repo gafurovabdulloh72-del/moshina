@@ -124,7 +124,10 @@ export class UI {
     const hr = g.hour, hh = Math.floor(hr), mm = Math.floor((hr - hh) * 60); this.set('h-clock', `${g.sky.night > 0.5 ? '🌙' : '☀️'} ${hh < 10 ? '0' : ''}${hh}:${mm < 10 ? '0' : ''}${mm}`);
     this.set('h-loc', g.curPlace ? g.curPlace.name : ''); this.set('h-reg', g.region || '');
     this.speedfx.style.opacity = foot ? 0 : clamp((kmh - 95) / 80, 0, 0.9) + (car.nitroOn ? 0.25 : 0); this.flash.style.opacity = g.damage.flash * 0.9;
-    const ds = !foot && g.driftScore > 60 ? `DRIFT <b>${Math.round(g.driftScore)}</b>` : ''; if (this._ds !== ds) { this._ds = ds; this.driftEl.innerHTML = ds; }
+    // jonli drift ko'rsatkichi: erkin driftda ham, drift chellenjida ham (kombo bilan) ko'rinadi
+    const dAct = g.act && g.act.def.type === 'drift' && g.act.state !== 'count' ? g.act : null;
+    const ds = foot ? '' : dAct && (dAct.drifting || dAct.combo > 1.05) ? `DRIFT <b>${Math.round(dAct.score)}</b> <i>x${dAct.combo.toFixed(1)}</i>` : !dAct && g.driftScore > 60 ? `DRIFT <b>${Math.round(g.driftScore)}</b>` : '';
+    if (this._ds !== ds) { this._ds = ds; this.driftEl.innerHTML = ds; }
     // chellenj paneli
     const a = g.act;
     if (a) {
@@ -263,7 +266,7 @@ export class UI {
   s_help(w, d, btn, x) {
     const K = (a) => a.map((k) => `<kbd>${k}</kbd>`).join(' ');
     const rows = (list) => list.map(([k, t]) => `<div>${K(k)}</div><div>${t}</div>`).join('');
-    w.innerHTML = `<h1>Boshqaruv</h1><div class="grid2"><div><h4 style="margin:8px 0 2px">Transportda</h4><div class="keys">${rows([[['W', 'S'], 'Gaz / tormoz va orqaga'], [['A', 'D'], 'Burilish'], [['Probel'], "Qo'l tormozi — drift"], [['Shift'], 'Nitro'], [['F'], 'Transportdan tushish'], [['R'], "Yo'lga qaytarish"], [['H', 'L'], 'Signal · faralar'], [['T'], 'Evakuator (motor o\'chganda)'], [['E'], "Taxta / ustaxona / yo'lovchi olish"]])}</div></div>
+    w.innerHTML = `<h1>Boshqaruv</h1><div class="grid2"><div><h4 style="margin:8px 0 2px">Transportda</h4><div class="keys">${rows([[['W', 'S'], 'Gaz / tormoz va orqaga'], [['A', 'D'], 'Burilish'], [['Probel'], "Qo'l tormozi — drift"], [['Shift'], 'Nitro'], [['K'], 'Kruiz-kontrol — tezlikni ushlab turadi'], [['F'], 'Transportdan tushish'], [['R'], "Yo'lga qaytarish (ag'darilganda — o'nglash)"], [['H', 'L'], 'Signal · faralar'], [['T'], 'Evakuator (motor o\'chganda)'], [['E'], "Taxta / ustaxona / yo'lovchi olish"]])}</div></div>
       <div><h4 style="margin:8px 0 2px">Piyoda</h4><div class="keys">${rows([[['W', 'A', 'S', 'D'], 'Yurish'], [['Shift'], 'Yugurish'], [['Probel'], 'Sakrash'], [['F'], 'Transportga chiqish'], [['V'], 'Transportni chaqirish'], [['E'], 'Harakat (silkitish, gaplashish, terish…)'], [['Q', 'G', 'Y'], "O't yulish · gul ekish · yeyish"], [['B'], 'Harakatlar menyusi'], [['1', '2', '3'], 'Raqs · dutor · salom'], [['L', 'Z'], 'Fonar · durbin']])}</div></div></div>
       <div class="keys" style="margin-top:10px">${rows([[['M'], 'Xarita va GPS'], [['I'], 'Sumka, topshiriqlar, albom'], [['Tab'], 'Sayohat pasporti'], [['C'], 'Kamera · sichqoncha bilan aylantirish'], [['X'], 'Chellenjni bekor qilish'], [['⌫'], 'Chellenjni qayta boshlash'], [['9', '0'], 'Yutuqlar daftari · kunlik uchlik'], [['N', 'P'], 'Musiqa · surat rejimi'], [['O', 'U'], 'Onlayn (do\'stlar bilan) · chat'], [['Esc'], 'Pauza']])}</div>
       <p class="sub" style="margin-top:12px">Geympad ham ishlaydi: RT/LT — gaz/tormoz, chap stik — rul, A — qo'l tormozi, X — nitro.</p>`;
@@ -276,12 +279,15 @@ export class UI {
     const tgl = (get, set) => { const b = btn(get() ? 'Yoqilgan' : "O'chirilgan", () => { set(!get()); b.textContent = get() ? 'Yoqilgan' : "O'chirilgan"; }, 'sec'); return b; };
     row('Musiqa', tgl(() => s.music, (v) => { s.music = v; g.audio.setMusic(v); }));
     row('Transport shikastlanishi', tgl(() => s.damage !== false, (v) => { s.damage = v; g.applyUpgrades(); }));
+    row('Orqaga yurishda kamera orqaga qaraydi', tgl(() => !!s.rearCam, (v) => { s.rearCam = v; }));
     const QN = ['Past (tez)', "O'rta", 'Yuqori (eng chiroyli)'];
     const q = btn(QN[s.gfx], () => { s.gfx = (s.gfx + 1) % 3; q.textContent = QN[s.gfx]; g.applyQuality(); }, 'sec'); row('Grafika sifati', q);
     if (document.documentElement.classList.contains('touch')) { // faqat sensorli ekranda ko'rinadi
       const cb = btn(s.ctl === 'joy' ? 'Joystik' : 'Tugmalar', () => { s.ctl = s.ctl === 'joy' ? 'btn' : 'joy'; cb.textContent = s.ctl === 'joy' ? 'Joystik' : 'Tugmalar'; this.applyCtl(); }, 'sec'); row('Sensorli boshqaruv', cb);
       row('Avto-gaz (gaz o\'zi bosiladi)', tgl(() => !!s.autogas, (v) => { s.autogas = v; this.applyCtl(); }));
       row('Tebranish (tugma bosilganda)', tgl(() => s.vib !== false, (v) => { s.vib = v; if (v && navigator.vibrate) try { navigator.vibrate(12); } catch {} }));
+      const SK = [[0.7, 'Sekin'], [1, "O'rta"], [1.4, 'Tez']], ski = () => Math.max(0, SK.findIndex((q) => q[0] === (s.steerK || 1))); // sensor rul sezgirligi (input.js steerK)
+      const sb = btn(SK[ski()][1], () => { const n = SK[(ski() + 1) % SK.length]; s.steerK = n[0]; sb.textContent = n[1]; }, 'sec'); row('Rul sezgirligi (sensor)', sb);
     }
     w.appendChild(el('p', 'sub', "O'yin sekinlashsa, grafika sifatini pasaytiring. Aniqlik avtomatik moslashadi."));
     w.appendChild(btn('Tayyor', () => { g.save(); this.open(d.back); }));

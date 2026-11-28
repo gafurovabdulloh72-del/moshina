@@ -158,6 +158,12 @@ input[type=range]{width:200px;accent-color:var(--ac)}
 .foot{width:200px;padding:10px 14px}.fl{font-size:11.5px;font-weight:800;color:var(--mut);margin-top:4px}.inv{margin-top:8px;font-size:13px;font-weight:800;white-space:nowrap}
 .vn{margin-top:6px;font-size:11.5px;font-weight:800;color:var(--mut)}
 #drift{left:50%;bottom:150px;transform:translateX(-50%);font-size:24px;font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65);letter-spacing:1px;white-space:nowrap}#drift b{color:var(--ac);font-size:34px}
+#drift i{font-style:normal;font-size:17px;color:#ffd98a;margin-left:4px}
+/* haydash yordamchilari (haydash.js) */
+#cruise{left:16px;top:58px;padding:5px 13px;border-radius:999px;font-size:13.5px;font-weight:800;letter-spacing:1px;color:#cfe8ff;white-space:nowrap}#cruise b{color:#35e0ff;font-size:17px}
+#turnhint{left:50%;bottom:206px;transform:translateX(-50%);font-size:17px;font-weight:800;white-space:nowrap;padding:7px 16px;border-radius:999px;background:rgba(12,16,28,.6);backdrop-filter:blur(4px);text-shadow:0 1px 4px rgba(0,0,0,.6)}#turnhint b{color:var(--ac);font-size:26px;vertical-align:-2px;margin-right:4px}
+#rollhint{left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;padding:16px 26px;font-size:15px}#rollhint b{display:block;font-size:22px;color:var(--bad);margin-bottom:4px}#rollhint kbd{font-size:16px}#rollhint span{font-weight:700}
+#hud.touch #cruise{top:52px}#hud.touch #turnhint{bottom:236px}
 .tag.inf{background:#35e0ff;color:#141824}
 /* yangi bosh menyu */
 #screen.menu{background:linear-gradient(90deg,rgba(6,10,22,.88) 0%,rgba(6,10,22,.58) 34%,rgba(6,10,22,0) 64%);align-items:stretch;justify-content:flex-start}

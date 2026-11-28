@@ -74,6 +74,7 @@ export const ACTIONS = [
   { key: 'Shift', codes: ['ShiftLeft', 'ShiftRight'], on: 'car', hold: 1, bar: () => 'Nitro' },
   { key: 'Probel', codes: ['Space'], on: 'car', hold: 1, bar: () => "Qo'l tormozi" },
   { key: 'R', codes: ['KeyR'], on: 'car', ok: (g) => !counting(g), bar: () => "Yo'lga qaytish", run: (g) => g.respawn() },
+  { key: 'K', codes: ['KeyK'], on: 'car', ok: (g) => !counting(g) && !!g.haydash, bar: (g) => g.haydash.cruiseBar(), run: (g) => g.haydash.cruiseToggle() }, // kruiz-kontrol (haydash.js): tezlikni ushlab turadi
   { key: 'H', codes: ['KeyH'], on: 'car', bar: () => 'Signal', run: (g) => g.audio.sfx(hornOf(g.carModel)) },
   { key: 'Z', codes: ['KeyZ'], on: 'car', bar: (g) => (g.hazard ? "Avariya chirog'i ✕" : g.car.speed < 0.5 && !g.act ? "Avariya chirog'i" : null), run: (g) => { g.hazard = !g.hazard; g.toast(g.hazard ? "Avariya chirog'i yoqildi" : "Avariya chirog'i o'chirildi"); g.audio.sfx('click'); } }, // ikkala burilish chirog'i miltillaydi
   { key: 'L', codes: ['KeyL'], on: 'car', bar: (g) => (g.sky.night > 0.25 || g.lightsForced ? (g.lightsForced ? 'Faralar: avto' : 'Faralar') : null), run: (g) => { g.lightsForced = !g.lightsForced; g.toast(g.lightsForced ? 'Faralar yoqildi' : 'Faralar avtomatik'); } },

@@ -36,7 +36,8 @@
     "test:piyoda": "node tools/shot.mjs tools/s_piyoda.js",
     "test:kocha": "node tools/shot.mjs tools/s_kocha.js",
     "test:mebel": "node tools/shot.mjs tools/s_mebel.js",
-    "test:uy": "node tools/shot.mjs tools/s_uy.js"
+    "test:uy": "node tools/shot.mjs tools/s_uy.js",
+    "test:imkoniyat": "node tools/shot.mjs tools/s_imkoniyat.js"
   },
   "dependencies": {
     "esbuild": "^0.28.2",
