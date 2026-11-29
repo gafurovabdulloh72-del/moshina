@@ -114,7 +114,8 @@ transformed.y += 0.022 * sin(wa) + 0.018 * sin(wb) + 0.012 * sin(wc);
 
 // ======================= MATN ATLASI (yo'l belgilari) =======================
 const atlas = () => {
-  const S = 2048, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const cx = cv.getContext('2d');
+  // 2048 edi: poligon peshtoq/taxta yozuvlariga joy yetishi uchun kengaytirildi (WebGL2 NPOT mip bilan ishlaydi)
+  const S = 2304, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const cx = cv.getContext('2d');
   let sx = 0, sy = 0, rowH = 0; const PAD = 4;
   const alloc = (w, h) => { if (sx + w > S) { sx = 0; sy += rowH + PAD; rowH = 0; } if (sy + h > S) { api.miss = (api.miss || 0) + 1; return null; } const r = { x: sx, y: sy, w, h }; sx += w + PAD; rowH = Math.max(rowH, h); return r; };
   const uv = (r) => ({ u0: (r.x + 1) / S, u1: (r.x + r.w - 1) / S, v0: 1 - (r.y + r.h - 1) / S, v1: 1 - (r.y + 1) / S });

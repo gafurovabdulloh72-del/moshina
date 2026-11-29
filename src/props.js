@@ -56,7 +56,7 @@ export function buildProps(scene, game) {
   };
   const pick = (arr, h) => arr[Math.min(arr.length - 1, (h * arr.length) | 0)];
   const blocked = (x, z, pad) => {
-    for (const p of T.PLACES) { if (p.rect) { if (Math.abs(x - p.x) < p.rect.hl + 25 && Math.abs(z - p.z) < p.rect.hw + 25) return true; } else if ((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z) < (p.r + pad) * (p.r + pad)) return true; }
+    for (const p of T.PLACES) { if (p.rect) { const c = Math.cos(p.rect.yaw), s2 = Math.sin(p.rect.yaw), dx = x - p.x, dz = z - p.z; if (Math.abs(dx * c + dz * s2) < p.rect.hl + 25 && Math.abs(-dx * s2 + dz * c) < p.rect.hw + 25) return true; } else if ((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z) < (p.r + pad) * (p.r + pad)) return true; } // rect — burilgan maydon (poligon) mahalliy o'qda tekshiriladi
     for (const e of T.exclusions) if ((x - e.x) * (x - e.x) + (z - e.z) * (z - e.z) < e.r * e.r) return true;
     return false;
   };

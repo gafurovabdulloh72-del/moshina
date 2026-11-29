@@ -41,6 +41,7 @@ export const PLACES = [
   { id: 'muzkol', name: "Muzko'l", x: POND.x, z: POND.z, r: POND.r + 12, blend: 60, fixY: 181.4 },
   { id: 'uy', name: 'Mening uyim', x: -602, z: 1861, r: 30, blend: 26 },
   { id: 'avtodrom', name: 'Avtodrom', x: 1000, z: 1300, r: 230, blend: 80 }, // yopiq halqa poyga treki (avtodrom.js/places.js); yo'llardan ~400 m — yo'l profillariga ta'sir qilmaydi
+  { id: 'poligon', name: 'Poyga poligoni', x: -400, z: -1940, r: 0, blend: 45, fixY: 22, rect: { hl: 900, hw: 200, yaw: -0.26 } }, // 1,8 km poyga poligoni (poligon.js/places.js); eng yaqin yo'l (t3) 53 m — blend 45 unga yetmaydi, yo'l profillari o'zgarmaydi; fixY — sharqdagi kirish yo'lga yaqin balandlikda
 ];
 
 const NODES = {
