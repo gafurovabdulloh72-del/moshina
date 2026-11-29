@@ -52,7 +52,7 @@ export function initManzara(game) {
       const si = T.siteInfo(x, z);
       if (si.slope > 0.14 || si.roadD < 13 || si.y < si.water + 1.2 || si.y < 2.2) continue;
       let bad = false;
-      for (const p of T.PLACES) { const d = p.rect ? Math.max(Math.abs(x - p.x) - p.rect.hl, Math.abs(z - p.z) - p.rect.hw) : Math.hypot(x - p.x, z - p.z) - p.r; if (d < 26) { bad = true; break; } }
+      for (const p of T.PLACES) { let d; if (p.rect) { const c = Math.cos(p.rect.yaw), s2 = Math.sin(p.rect.yaw), dx = x - p.x, dz = z - p.z; d = Math.max(Math.abs(dx * c + dz * s2) - p.rect.hl, Math.abs(-dx * s2 + dz * c) - p.rect.hw); } else d = Math.hypot(x - p.x, z - p.z) - p.r; if (d < 26) { bad = true; break; } }
       if (!bad && COL.query(x, z, 12).length === 0) return [x, z, si.y];
     }
     return null;

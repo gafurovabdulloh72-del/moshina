@@ -12,7 +12,7 @@ export default async ({ page, shot }) => {
       c1: cones && cones.mk1.filter(Boolean).length, c5: cones && cones.mk5.filter(Boolean).length,
       pt: G.points.some((p) => p.kind === 'maktab'), money0: G.state.money };
   });
-  ok('royxat', base.acts === 98 && base.max === 294 && base.has && base.m, JSON.stringify(base));
+  ok('royxat', base.acts === 102 && base.max === 306 && base.has && base.m, JSON.stringify(base));
   ok('konuslar', base.c1 === 7 && base.c5 === 5, `m1=${base.c1} m5=${base.c5}`);
   ok('nuqta', base.pt);
 

@@ -10,7 +10,7 @@ export default async ({ page, shot }) => {
     return { acts: G.acts.acts.length, max: G.maxStars, has: ids.every((i) => !!G.acts.byId[i]), m: !!M,
       pt: G.points.some((p) => p.kind === 'avtodrom'), lapLen: M ? Math.round(M.lapLen) : 0, st: !!G.state.avtodrom, money0: G.state.money };
   });
-  ok('royxat', base.acts === 98 && base.max === 294 && base.has && base.m && base.st, JSON.stringify(base));
+  ok('royxat', base.acts === 102 && base.max === 306 && base.has && base.m && base.st, JSON.stringify(base));
   ok('nuqta', base.pt);
   ok('uzunlik', base.lapLen > 900 && base.lapLen < 1300, 'lap=' + base.lapLen);
 

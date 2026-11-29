@@ -46,7 +46,8 @@ function defState() {
     sir: { rum: [], rlog: [], rumN: 0, rumOk: 0, gold: {}, err: {}, fire: 0, finds: {}, museum: {}, broken: 0, found: 0, arx: 0, dig: null, react: null, rep: null, tod: '' }, // sir.js: faol mish-mishlar (≤3, xarita doirasi) va daftar, oltin muhrlar {manzil: vaqt}, manzil bo'yicha bajarilgan topshiriqlar, tutilgan qo'ng'izlar; qazilma (dig — katak holatlari, qatlam, ijara kuni), topilmalar, muzey; munosabat hisobi va kunlik hurmat chegarasi
     daromad: { rep: {}, jobs: {}, days: [], all: {}, cargo: {}, hives: [], rent: {}, bank: { dep: 0, day: -1, earned: 0 }, coop: { n: 0, cost: 0, day: -1, earned: 0, hist: [] }, photo: { n: 0 } }, // daromad.js: ishlar obro'si {ish: tajriba}, ish hisobi {ish: {n, earn, best}}, kunlik daromad manbalari [[kun, {manba: so'm}, xarajat]], jami manbalar, savdo yuki {tovar: dona}, asalari uyalari [{h}], ijaradagi transportlar {id: {left, h, earn}}, omonat, kooperativ ulushi, suratlar soni
     maktab: { lic: 0, seen: 0 }, // maktab.js: haydovchilik guvohnomasi olinganmi, maydoncha yo'l-yo'rig'i ko'rsatilganmi (imtihon yulduzlari st.stars'da)
-    avtodrom: { seen: 0, lap: 0 } }; // avtodrom.js: trek yo'l-yo'rig'i ko'rsatilganmi, eng tez aylana (poyga yulduz/vaqtlari st.stars/st.best'da)
+    avtodrom: { seen: 0, lap: 0 }, // avtodrom.js: trek yo'l-yo'rig'i ko'rsatilganmi, eng tez aylana (poyga yulduz/vaqtlari st.stars/st.best'da)
+    poligon: { seen: 0, drag: {}, tops: {}, runs: 0 } }; // poligon.js: yo'l-yo'riq, transport bo'yicha drag (s) va radar (km/soat) rekordlari, urinishlar soni
 }
 function loadState() {
   const d = defState(); let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* saqlangan o'yin yo'q */ }
