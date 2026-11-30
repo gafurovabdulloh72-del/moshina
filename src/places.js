@@ -695,37 +695,68 @@ float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; 
     out.avtodrom = { x: p.x, z: p.z, y: py };
   }
 
-  // ===== 18. Poyga poligoni — 1,8 km ulkan asfalt maydon: drag-trassa, skidpad, konus maydoni (poligon.js chellenjlari) =====
+  // ===== 18. Poyga poligoni — 1,8 km poyga majmuasi: drag-lenta + skidpad aproni + slalom kvadrati + paddok (poligon.js chellenjlari) =====
   {
     const L = POLIGON, pP = T.placeBy.poligon;
     const p = { id: 'poligon', name: 'Poyga poligoni', x: L.x, z: L.z, y: pP.y, r: 240 };
     const st = new Site(p, L.yaw, 1818);
     const g = st.g, gl = st.gl, PY = L.PY, MY = PY + 0.012, DG = L.drag, finX = DG.x0 + DG.len;
-    T.addPatch(p.x, p.z, Math.PI / 2 + L.yaw, L.hl * 2, L.hw * 2, p.y + PY, p.y + PY, T.SURF.ASPHALT);
-    g.jit = 0.01; g.color(0x4c4f58).box(0, PY / 2, 0, L.hl * 2, PY, L.hw * 2);
-    g.color(0x3f424a).box(-65, PY + 0.004, DG.z, 1570, 0.012, DG.hw * 2); g.jit = 0; // drag-trassa to'q qoplamasi
-    // chekka sariq chiziqlar
-    g.color(0xf0c030); for (const s2 of [-1, 1]) g.box(0, MY, s2 * (L.hw - 0.7), L.hl * 2, 0.02, 0.4);
-    for (const s2 of [-1, 1]) g.box(s2 * (L.hl - 0.7), MY, 0, 0.4, 0.02, L.hw * 2);
+    const AC = 0x575b64, DK = 0x3b3e46, SAND = 0xcfb684; // apron, trassa va qum yelka ranglari
+    // asfalt bo'lagi: vizual plita (+patch ixtiyoriy)
+    const slab = (lx0, lx1, lz0, lz1, col, dy = 0) => { g.jit = 0.01; g.color(col).box((lx0 + lx1) / 2, PY / 2 + dy, (lz0 + lz1) / 2, lx1 - lx0, PY, lz1 - lz0); g.jit = 0; };
+    const patch = (lx0, lx1, lz0, lz1, dy = 0) => { const [wx, wz] = st.w((lx0 + lx1) / 2, (lz0 + lz1) / 2); T.addPatch(wx, wz, Math.PI / 2 + L.yaw, lx1 - lx0, lz1 - lz0, p.y + PY + dy, p.y + PY + dy, T.SURF.ASPHALT); };
+    // qum yelka: apron chetidan o'tloqqa yumshoq o'tish polosasi (plitadan pastroq)
+    const shoulder = (lx0, lx1, lz0, lz1, cut) => { g.jit = 0.02; g.color(SAND);
+      g.box((lx0 + lx1) / 2, 0.045, lz0 - 2.6, lx1 - lx0 - cut, 0.09, 6); g.box((lx0 + lx1) / 2, 0.047, lz1 + 2.6, lx1 - lx0 - cut, 0.09, 6);
+      g.box(lx0 - 2.6, 0.049, (lz0 + lz1) / 2, 6, 0.09, lz1 - lz0 - cut); g.box(lx1 + 2.6, 0.051, (lz0 + lz1) / 2, 6, 0.09, lz1 - lz0 - cut); g.jit = 0; };
+    // kesik burchakli apron (sakkizburchaksimon): 3 plita + 4 burchak uchburchagi, patchlar va yelka
+    const chamf = (lx0, lx1, lz0, lz1, cut, col = AC) => {
+      slab(lx0, lx1, lz0 + cut, lz1 - cut, col); slab(lx0 + cut, lx1 - cut, lz0, lz0 + cut, col); slab(lx0 + cut, lx1 - cut, lz1 - cut, lz1, col);
+      g.jit = 0.01; g.color(col);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ax = sx < 0 ? lx0 : lx1, az = sz < 0 ? lz0 : lz1;
+        const A = [ax - sx * cut, PY, az], B = [ax, PY, az - sz * cut], C2 = [ax - sx * cut, PY, az - sz * cut];
+        g.tri(A, B, C2); g.tri(B, A, C2); }
+      g.jit = 0;
+      patch(lx0, lx1, lz0 + cut, lz1 - cut); patch(lx0 + cut, lx1 - cut, lz0, lz1);
+      // sariq chekka chiziq (to'g'ri qismlarda)
+      g.color(0xf0c030); g.box((lx0 + lx1) / 2, MY, lz0 + 0.8, lx1 - lx0 - cut * 2, 0.02, 0.35); g.box((lx0 + lx1) / 2, MY, lz1 - 0.8, lx1 - lx0 - cut * 2, 0.02, 0.35);
+      g.box(lx0 + 0.8, MY, (lz0 + lz1) / 2, 0.35, 0.02, lz1 - lz0 - cut * 2); g.box(lx1 - 0.8, MY, (lz0 + lz1) / 2, 0.35, 0.02, lz1 - lz0 - cut * 2);
+      shoulder(lx0, lx1, lz0, lz1, cut);
+    };
+    // --- KOMPOZITSIYA: drag-lenta, markazdagi kengaygan maydoncha, skidpad aproni, slalom kvadrati, paddok — oralari O'TLOQ ---
+    chamf(-884, 746, -162, -78, 24); // drag-lenta aproni
+    chamf(-330, -20, -78, -8, 16); // markaziy kengayma (ulkan SAFAR yozuvi)
+    chamf(-620, -230, -6, 170, 28); // skidpad aproni
+    chamf(185, 505, -16, 192, 24); // slalom kvadrati
+    chamf(750, 892, -194, -64, 18); // paddok (ofis va pit-tomonlar)
+    slab(-480, -370, -78, -6, AC); patch(-480, -370, -78, -6); // skidpadga bog'lovchi
+    slab(280, 360, -78, -16, AC); patch(280, 360, -78, -16); // slalomga bog'lovchi
+    slab(424, 436, -76, -64, AC); patch(424, 436, -76, -64); // radar maydonchasi
+    slab(740, 758, -148, -92, AC, 0.002); patch(740, 758, -148, -92, 0.002); // lenta↔paddok ko'prigi
+    // to'q drag-trassa (lenta ichida, sal baland — z-fight yo'q)
+    slab(-874, 736, DG.z - DG.hw, DG.z + DG.hw, DK, 0.004); patch(-874, 736, DG.z - DG.hw, DG.z + DG.hw, 0.004);
     // maydon ustiga qo'yish (tagi aynan plita ustida)
     const putP = (mx, mz, yaw, fn) => st.put(mx, mz, yaw, fn, PY - st.gy(mx, mz));
-    // --- DRAG: chekka oq chiziqlar, o'rtada qo'sh ajratish, start/marra shaxmati, 400/800 taxtalari, qum tormoz zonasi, to'siq ---
-    g.color(0xf2f2f2); for (const s2 of [-1, 1]) g.box(-65, MY, DG.z + s2 * (DG.hw - 0.6), 1570, 0.02, 0.5);
-    for (let x = DG.x0 + 14; x < 660; x += 26) for (const s2 of [-1, 1]) g.box(x, MY + 0.002, DG.z + s2 * 0.55, 12, 0.02, 0.24);
+    // --- DRAG: chekka oq chiziqlar, o'rtada qo'sh ajratish, yo'nalish shevronlari, start/marra shaxmati, 400/800 taxtalari, qum tormoz zonasi, to'siq ---
+    g.color(0xf2f2f2); for (const s2 of [-1, 1]) g.box(-69, MY, DG.z + s2 * (DG.hw - 0.6), 1610, 0.02, 0.5);
+    for (let x = DG.x0 + 14; x < 700; x += 26) for (const s2 of [-1, 1]) g.box(x, MY + 0.002, DG.z + s2 * 0.55, 12, 0.02, 0.24);
+    for (const ax of [-620, -400, -180, 40]) for (const s2 of [-1, 1]) { g.push().translate(ax, MY + 0.002, DG.z + s2 * 7).rotY(-s2 * 0.85); g.color(0xe8e8e4).box(0, 0, 0, 0.9, 0.02, 13); g.pop(); } // yo'nalish shevronlari (uchi harakat tomonga)
     const chess = (bx) => { for (let r = 0; r < 2; r++) for (let k = 0; k < 12; k++) g.color((r + k) % 2 ? 0x24262c : 0xf4f4f0).box(bx + (r + 0.5) * 1.4, MY + 0.004, DG.z - DG.hw + (k + 0.5) * DG.hw / 6, 1.4, 0.02, DG.hw / 6); };
     chess(DG.x0 - 2.8); chess(finX);
-    g.color(0xd9b36a).box((finX + DG.wall) / 2, MY - 0.006, DG.z, DG.wall - finX, 0.014, DG.hw * 2); // qum rang tormoz zonasi
+    g.color(0xd9b36a).box((finX + DG.wall) / 2, MY + 0.006, DG.z, DG.wall - finX, 0.014, DG.hw * 2); // qum rang tormoz zonasi
     for (const [dx2, txt] of [[400, '400 m'], [800, '800 m'], [DG.len, 'MARRA']]) {
-      g.color(0xf0c030).box(DG.x0 + dx2, MY + 0.002, DG.z, 0.5, 0.02, DG.hw * 2);
+      g.color(0xf0c030).box(DG.x0 + dx2, MY + 0.008, DG.z, 0.5, 0.02, DG.hw * 2);
       putP(DG.x0 + dx2, DG.z - DG.hw - 4, 0, (g2) => { g2.color(0x4a4e58).box(0, 1.6, 0, 0.16, 3.2, 0.16); g2.color(0xf6f6f2).box(0, 2.95, 0, 2.7, 0.85, 0.12); });
       const [sx2, sz2] = st.w(DG.x0 + dx2, DG.z - DG.hw - 4); out.signs.push({ x: sx2, z: sz2, y: p.y + PY + 2.95, yaw: st.yaw, w: 2.5, h: 0.72, text: txt });
     }
     // oxirgi to'siq: qizil-oq bloklar + shina uyumlari + kolliziya
     for (let k = 0; k < 14; k++) g.color(k % 2 ? 0xd8392b : 0xf2f2f2).box(DG.wall, PY + 0.55, DG.z - DG.hw + (k + 0.5) * DG.hw / 7, 0.6, 1.1, DG.hw / 7 + 0.02);
     st.seg(DG.wall, DG.z - DG.hw, DG.wall, DG.z + DG.hw, 2.1, 0.45);
-    for (let k = 0; k < 6; k++) { const tz = DG.z - DG.hw + 4 + k * 10.5, tx = DG.wall + 2.6; g.push().translate(tx, PY, tz); g.color(0x202127).cyl(10, 0.68, 0.68, 0, 1.05, { cap: true }); g.color(0xf0c030).cyl(10, 0.7, 0.7, 0.38, 0.62); g.pop(); st.circ(tx, tz, 0.75, 1.4); }
-    // start peshtoqi (gantry) va «xristmas tree» ustuni — panellari dinamik (MeshBasicMaterial, chiroq emas)
-    g.push().translate(DG.x0, PY, DG.z); // peshtoq trassa KO'NDALANG turadi (ustunlar yon tomonlarda)
+    const tyres = (lx, lz, hex = 0xf0c030) => { g.push().translate(lx, PY, lz); g.color(0x202127).cyl(10, 0.68, 0.68, 0, 1.05, { cap: true }); g.color(hex).cyl(10, 0.7, 0.7, 0.38, 0.62); g.pop(); st.circ(lx, lz, 0.75, 1.4); };
+    for (let k = 0; k < 6; k++) tyres(DG.wall + 2.6, DG.z - DG.hw + 4 + k * 10.5);
+    for (const [tx2, tz2] of [[-598, 8], [-252, 8], [-598, 152], [204, 0], [486, 174], [204, 174]]) { tyres(tx2, tz2, 0xd8392b); tyres(tx2 + 1.9, tz2 + 0.8, 0xf2f2f2); } // apron burchaklarida shina uyumlari
+    // start peshtoqi (gantry) — trassa KO'NDALANG, va «xristmas tree» ustuni (panellari dinamik MeshBasicMaterial, chiroq emas)
+    g.push().translate(DG.x0, PY, DG.z);
     for (const s2 of [-1, 1]) { g.color(0xdfe3ea).box(0, 3.4, s2 * (DG.hw + 2.2), 0.55, 6.8, 0.55); g.color(0xd8392b).box(0, 6.0, s2 * (DG.hw + 2.2), 0.62, 0.5, 0.62); }
     g.color(0x2a2c33).box(0, 7.1, 0, 0.7, 0.85, (DG.hw + 2.2) * 2 + 0.6);
     for (let k = 0; k < 14; k++) g.color(k % 2 ? 0xf4f4f0 : 0x24262c).box(-0.38, 6.92, -DG.hw - 1.4 + (k + 0.5) * (DG.hw * 2 + 2.8) / 14, 0.06, 0.45, (DG.hw * 2 + 2.8) / 14);
@@ -740,14 +771,22 @@ float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; 
       grp.position.set(wx, p.y + PY, wz); grp.rotation.y = Math.PI / 2 + L.yaw + Math.PI; // panellar startdagi haydovchiga qaraydi
       for (const [ly, col] of [[5.1, 0x331505], [4.1, 0x331505], [3.1, 0x0a2a10]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.78, 0.16), new THREE.MeshBasicMaterial({ color: col, fog: false })); m.position.set(0, ly, 0.28); grp.add(m); treeMats.push(m.material); }
       scene.add(grp); }
+    // --- ULKAN «SAFAR» YOZUVI (markaziy kengaymada, havodan o'qiladi) ---
+    { const LET = { S: [[0, 0.86, 1, 0.14], [0, 0.5, 0.16, 0.36], [0, 0.43, 1, 0.14], [0.84, 0.07, 0.16, 0.43], [0, 0, 1, 0.14]],
+        A: [[0, 0, 0.16, 0.92], [0.84, 0, 0.16, 0.92], [0.08, 0.86, 0.84, 0.14], [0.16, 0.43, 0.68, 0.14]],
+        F: [[0, 0, 0.16, 1], [0.1, 0.86, 0.9, 0.14], [0.1, 0.43, 0.76, 0.14]],
+        R: [[0, 0, 0.16, 1], [0.08, 0.86, 0.8, 0.14], [0.84, 0.5, 0.16, 0.42], [0.08, 0.43, 0.84, 0.14], [0.62, 0, 0.18, 0.43]] };
+      const W2 = 34, H2 = 48, GAP = 14; let lx = -330 + ((310 - (5 * W2 + 4 * GAP)) / 2) + 20;
+      g.color(0xdfdfdb);
+      for (const ch of 'SAFAR') { for (const [qx, qy, qw, qh] of LET[ch]) g.box(lx + (qx + qw / 2) * W2, MY + 0.004, -14 - (qy + qh / 2) * H2, qw * W2, 0.02, qh * H2); lx += W2 + GAP; } } // xaritadagidek shimoldan to'g'ri o'qiladi
     // --- SKIDPAD: ikki chizilgan doira, qoraygan drift halqasi, belgi ---
     for (const s2 of [-1, 1]) {
       const cx0 = L.skid.x + s2 * L.skid.gap, r0 = L.skid.r;
-      for (let k = 0; k < 44; k++) { // qoraygan iz halqasi (keng) va oq chiziq
+      for (let k = 0; k < 44; k++) {
         const a0 = (k / 44) * 6.283, a1 = ((k + 1) / 44) * 6.283;
         const Pt = (a, r) => [cx0 + Math.cos(a) * r, L.skid.z + Math.sin(a) * r];
         const A1 = Pt(a0, r0 - 3.4), B1 = Pt(a1, r0 - 3.4), C1 = Pt(a1, r0 + 3.4), D1 = Pt(a0, r0 + 3.4);
-        g.color(0x3c3f46).quad([A1[0], MY - 0.002, A1[1]], [B1[0], MY - 0.002, B1[1]], [C1[0], MY - 0.002, C1[1]], [D1[0], MY - 0.002, D1[1]]);
+        g.color(0x42454d).quad([A1[0], MY - 0.002, A1[1]], [B1[0], MY - 0.002, B1[1]], [C1[0], MY - 0.002, C1[1]], [D1[0], MY - 0.002, D1[1]]);
         const A2 = Pt(a0, r0 - 0.22), B2 = Pt(a1, r0 - 0.22), C2 = Pt(a1, r0 + 0.22), D2 = Pt(a0, r0 + 0.22);
         g.color(0xf2f2f2).quad([A2[0], MY + 0.002, A2[1]], [B2[0], MY + 0.002, B2[1]], [C2[0], MY + 0.002, C2[1]], [D2[0], MY + 0.002, D2[1]]);
       }
@@ -755,7 +794,7 @@ float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; 
     }
     putP(L.skid.x, L.skid.z + 72, 3.14, (g2) => { g2.color(0x4a4e58).box(0, 1.6, 0, 0.16, 3.2, 0.16); g2.color(0xf6f6f2).box(0, 2.95, 0, 3.6, 0.85, 0.12); });
     { const [sx2, sz2] = st.w(L.skid.x, L.skid.z + 72); out.signs.push({ x: sx2, z: sz2, y: p.y + PY + 2.95, yaw: st.yaw + Math.PI, w: 3.4, h: 0.72, text: 'SKIDPAD' }); }
-    // --- KONUS MAYDONI (200×200): sariq kontur, slalom konuslari (sinadigan), o'tish belgilari, start/marra ---
+    // --- SLALOM KVADRATI: ichki sariq kontur, sinadigan konuslar, o'tish belgilari, start/marra, mashq joylashuvlari ---
     { const K = L.konus;
       g.color(0xf0c030); for (const s2 of [-1, 1]) { g.box(K.x, MY, K.z + s2 * K.h, K.h * 2, 0.02, 0.3); g.box(K.x + s2 * K.h, MY, K.z, 0.3, 0.02, K.h * 2); }
       const cones = (out.poligonCones = []);
@@ -769,11 +808,11 @@ float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; 
       putP(K.x, K.z + K.h - 3, 3.14, (g2) => { g2.color(0x4a4e58).box(0, 1.6, 0, 0.16, 3.2, 0.16); g2.color(0xf6f6f2).box(0, 2.95, 0, 3.6, 0.85, 0.12); });
       const [sx2, sz2] = st.w(K.x, K.z + K.h - 3); out.signs.push({ x: sx2, z: sz2, y: p.y + PY + 2.95, yaw: st.yaw + Math.PI, w: 3.4, h: 0.72, text: 'SLALOM' });
     }
-    // --- RADAR minorasi (drag yonida) ---
+    // --- RADAR minorasi (o'z maydonchasida) ---
     putP(430, -70, 0, (g2, gl2) => { g2.color(0x8a909c).cyl(6, 0.16, 0.12, 0, 7.2); g2.color(0x4a4e58).box(0, 7.0, 1.3, 0.16, 0.16, 2.6); g2.color(0x24262c).box(0, 6.8, 2.5, 0.9, 0.7, 0.5); gl2.color(0x9fe0ff).box(0, 6.8, 2.76, 0.4, 0.3, 0.04); g2.color(0xf6f6f2).box(0, 4.4, 0.3, 2.6, 0.8, 0.1); });
     st.circ(430, -70, 0.4, 8);
     { const [sx2, sz2] = st.w(430, -69.7); out.signs.push({ x: sx2, z: sz2, y: p.y + PY + 4.4, yaw: st.yaw, w: 2.4, h: 0.7, text: 'RADAR' }); }
-    // --- ofis kulbasi, [E] nuqtasi yonida ---
+    // --- PADDOK: ofis, pit-tomonlar qatori, turgan xizmat mashinalari ---
     putP(L.office[0], L.office[1], -0.78, (g2, gl2) => {
       g2.color(0xe3dccb).box(0, 1.5, 0, 7, 3, 4.6); g2.color(PAL.woodD).box(-1.6, 1.2, 2.36, 1.1, 2.4, 0.12);
       gl2.color(PAL.win); gl2.box(1.6, 1.9, 2.32, 2.0, 1.0, 0.08);
@@ -784,8 +823,39 @@ float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; 
     st.box(L.office[0], L.office[1], 3.7, 2.5, -0.78, 8); st.light(L.office[0] - 2, 3.4, L.office[1] + 2, 0xffd890, 1.1);
     { const c2 = Math.cos(-0.78), s2 = Math.sin(-0.78); const [sx2, sz2] = st.w(L.office[0] + 2.1 * s2, L.office[1] + 2.1 * c2); out.signs.push({ x: sx2, z: sz2, y: p.y + PY + 4.15, yaw: st.yaw - 0.78, w: 5.2, h: 0.7, text: 'POLIGON' }); }
     smashL(st, 'barrel', L.office[0] - 7, L.office[1] + 1, 0.4); smashL(st, 'barrel', L.office[0] - 6, L.office[1] + 3, 1.2); smashL(st, 'cone', L.office[0] - 3, L.office[1] + 5);
-    // --- kirish: sharq chekkasidan t3 yo'ligacha asfalt ulanish (yo'l TARMOG'Iga qirra qo'shilmaydi — faqat ko'rinish va sirt) ---
-    { const a0 = [898, -150], a1 = [1038, -151], n2 = 10, pts2 = [];
+    // pit-tomonlar: 3 soyabon (rangli tom, orqa devor), ich tomoni trassaga qaraydi
+    const pitC = [0xd8392b, 0x2f7fd0, 0xf0b83a];
+    for (let i = 0; i < 3; i++) { const bx = 770 + i * 13, bz = -178;
+      putP(bx, bz, 0, (g2, gl2) => { g2.color(0x8a8f99); for (const qx of [-5, 5]) for (const qz of [-2.6, 2.6]) g2.box(qx, 2, qz, 0.24, 4, 0.24);
+        g2.color(pitC[i]).box(0, 4.15, 0, 11.4, 0.3, 6.6); g2.color(0xdfe3ea).box(0, 2.1, -3.2, 11, 4.2, 0.25);
+        g2.color(PAL.metalD).box(-2.6, 0.6, -1.8, 1.8, 1.2, 0.8); g2.color(0x2f7fd0).box(2.8, 0.5, -2.0, 1.2, 0.9, 0.7);
+        gl2.color(PAL.lamp).box(0, 3.9, 0.4, 8, 0.12, 0.4); });
+      st.box(bx, bz, 5.6, 0.6, 0, 5); // orqa devor to'qnashuvi
+    }
+    st.light(776, 3.8, -174, 0xfff0d0, 1.2);
+    // turgan xizmat mashinalari (statik)
+    for (const [cx2, cz2, hex] of [[812, -102, 0xf2f2f2], [800, -96, 0xf26a2a]]) {
+      putP(cx2, cz2, -0.78, (g2) => { g2.color(hex).box(0, 0.65, 0, 1.8, 0.6, 4.4); g2.box(0, 1.25, -0.5, 1.7, 0.6, 2.6); g2.color(0x1b2733).box(0, 1.2, 0.95, 1.5, 0.35, 0.5); g2.color(0x202127); for (const wx of [-0.85, 0.85]) for (const wz of [-1.5, 1.5]) g2.box(wx, 0.3, wz, 0.24, 0.6, 0.62); g2.color(0xd8392b).box(0, 1.0, -1.72, 1.2, 0.2, 0.06); });
+      const [wx, wz] = st.w(cx2, cz2); COL.addBox(wx, wz, 1.1, 2.3, st.yaw - 0.78, p.y - 1, p.y + 1.7);
+    }
+    // --- MINI TRIBUNA (marra yonida, trassaga qaraydi) va bayroqlar qatori ---
+    putP(120, -186, 0, (g2) => {
+      g2.color(0x8a8f99).box(0, 0.25, 0, 24, 0.5, 5.6);
+      const seat = [0xd8392b, 0x2f7fd0, 0xf0b83a, 0x3f9a58];
+      for (let r = 0; r < 2; r++) { const ry = 0.6 + r * 0.6, rz = -r * 1.5;
+        g2.color(0x5c6069).box(0, ry - 0.26, rz, 24, 0.6, 1.5); for (let k = 0; k < 8; k++) g2.color(seat[(k + r) % 4]).box(-10.2 + k * 2.9, ry + 0.26, rz - 0.2, 1.3, 0.4, 0.85); }
+      g2.color(0xdfe3ea).box(0, 1.6, -2.4, 24.4, 2.6, 0.25); g2.color(0xd8392b).box(0, 3.0, -2.4, 24.4, 0.3, 0.3);
+      for (const [px2, r2, yw2, hx2] of [[-6, 0, 0.2, 0xe2572f], [1, 1, -0.3, 0x2f7fd0], [7, 0, 0.1, 0xf2ead8]]) { g2.push().translate(px2, 0.7 + r2 * 0.6, -r2 * 1.5); BK.person(g2, 0, 0, yw2, hx2); g2.pop(); }
+      BK.flag(g2, -12.6, -2, 6, 0xd8392b); BK.flag(g2, 12.6, -2, 6, 0x2f7fd0);
+    });
+    st.box(120, -186, 12.4, 3, 0, 5);
+    for (let i = 0; i < 6; i++) { const fx = -800 + i * 56; putP(fx, -170, 0, (g2) => BK.flag(g2, 0, 0, 5.5, [0xd8392b, 0xf0b83a, 0x2f7fd0, 0x3f9a58, 0xb84ac8, 0x2fb5b0][i])); st.circ(fx, -170, 0.15, 5); }
+    // --- YORITISH MINORALARI (emissive panel boshli, chiroq emas) ---
+    const mast = (lx, lz, rot) => { putP(lx, lz, rot, (g2, gl2) => { g2.color(0x6a7080).box(0, 5.5, 0, 0.5, 11, 0.5); g2.color(0x3a3f4a).box(0, 11.3, 0.3, 3.6, 0.95, 0.7); gl2.color(0xfff2c0).box(0, 11.1, 0.72, 3.2, 0.5, 0.06); }); st.circ(lx, lz, 0.45, 12); };
+    mast(-700, -172, 0); mast(40, -174, 0); mast(-425, 164, 3.14); mast(470, 186, 3.14);
+    st.light(-700, 10, -168, 0xfff2c0, 1.3); st.light(40, 10, -170, 0xfff2c0, 1.3);
+    // --- kirish: paddokdan t3 yo'ligacha asfalt ulanish (yo'l TARMOG'Iga qirra qo'shilmaydi — faqat ko'rinish va sirt) ---
+    { const a0 = [890, -150], a1 = [1038, -151], n2 = 10, pts2 = [];
       for (let i = 0; i <= n2; i++) { const t = i / n2, lx = a0[0] + (a1[0] - a0[0]) * t, lz = a0[1] + (a1[1] - a0[1]) * t; pts2.push([lx, Math.max(st.gy(lx, lz) + 0.1, 0.02), lz]); }
       g.jit = 0.012; g.color(0x4a4d55);
       for (let i = 0; i < n2; i++) { const A1 = pts2[i], B1 = pts2[i + 1]; g.quad([A1[0], A1[1], A1[2] + 4.5], [B1[0], B1[1], B1[2] + 4.5], [B1[0], B1[1], B1[2] - 4.5], [A1[0], A1[1], A1[2] - 4.5]); g.quad([A1[0], A1[1], A1[2] - 4.5], [B1[0], B1[1], B1[2] - 4.5], [B1[0], B1[1], B1[2] + 4.5], [A1[0], A1[1], A1[2] + 4.5]); }
@@ -796,11 +866,10 @@ float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; 
       { const y2 = st.gy(926, -150); st.g.push().translate(926, y2, -150); st.g.color(0x2a2c33).box(0, 6.3, 0, 0.7, 0.8, 16.6); st.g.pop(); st.gl.push().translate(926, y2, -150); st.gl.color(0xfff0b0).box(0, 5.85, 0, 0.5, 0.09, 14.5); st.gl.pop(); }
       for (const s2 of [-1, 1]) { const [wx, wz] = st.w(926, -150 + s2 * 7.5); COL.addCircle(wx, wz, 0.45, p.y - 25, p.y + 7); }
       { const [sx2, sz2] = st.w(926.5, -150); out.signs.push({ x: sx2, z: sz2, y: p.y + st.gy(926, -150) + 6.3, yaw: st.yaw + Math.PI / 2, w: 11, h: 0.9, text: 'POYGA POLIGONI' }); }
-      // yo'l ko'rsatuvchi qizil-oq ustunchalar
       for (let i = 1; i < n2; i += 2) for (const s2 of [-1, 1]) st.put(pts2[i][0], pts2[i][2] + s2 * 6.5, 0, (g2) => { g2.color(0xd8392b).box(0, 0.55, 0, 0.14, 1.1, 0.14); g2.color(0xf6f6f2).box(0, 0.95, 0, 0.15, 0.3, 0.15); });
     }
-    // --- xavfli janubiy chekka: past qizil-oq bloklar (qiya pastlik tomonda), qolgan chet OCHIQ; chekka ustunchalar ---
-    for (let lx = -400; lx <= 180; lx += 4.2) { if (((lx + 400) / 4.2 | 0) % 7 === 6) continue; g.color(((lx + 400) / 4.2 | 0) % 2 ? 0xd8392b : 0xf2f2f2).box(lx, PY + 0.4, -L.hw + 1.2, 4.0, 0.8, 0.55); }
+    // --- xavfli janubiy chekka: past qizil-oq bloklar, qolgan chet OCHIQ; chekka ustunchalar ---
+    for (let lx = -400; lx <= 180; lx += 4.2) { if (((lx + 400) / 4.2 | 0) % 7 === 6) continue; g.color(((lx + 400) / 4.2 | 0) % 2 ? 0xd8392b : 0xf2f2f2).box(lx, 0.4, -L.hw + 1.2, 4.0, 0.8, 0.55); }
     st.seg(-400, -L.hw + 1.2, 180, -L.hw + 1.2, 1.6, 0.4);
     for (let i = -9; i <= 9; i++) for (const s2 of [-1, 1]) { const lx = i * 95, lz = s2 * (L.hw + 2.2); if (s2 < 0 && lx > -420 && lx < 200) continue; st.put(lx, lz, 0, (g2) => { g2.color(0xd8392b).box(0, 0.55, 0, 0.14, 1.1, 0.14); g2.color(0xf6f6f2).box(0, 0.95, 0, 0.15, 0.3, 0.15); }); }
     st.light(DG.x0 + 2, 6, DG.z, 0xfff0d0, 1.3); st.light(L.skid.x, 5, L.skid.z, 0xcfe0ff, 1.0); st.light(L.konus.x, 5, L.konus.z, 0xcfe0ff, 1.0);

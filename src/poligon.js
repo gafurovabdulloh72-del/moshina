@@ -7,7 +7,7 @@ export const POLIGON = {
   x: -400, z: -1940, yaw: 0.26, hl: 900, hw: 200, PY: 0.12, // pad markazi, Site burilishi, yarim o'lchamlar va asfalt qalinligi
   point: [800, -136], // [E] nuqtasi (ofis oldi, mahalliy)
   office: [824, -160], // ofis kulbasi
-  drag: { z: -120, hw: 28, x0: -850, len: 1000, wall: 680 }, // drag-trassa: o'q chizig'i, yarim eni, start, masofa, oxirgi to'siq
+  drag: { z: -120, hw: 28, x0: -850, len: 1000, wall: 720 }, // drag-trassa: o'q chizig'i, yarim eni, start, masofa, oxirgi to'siq
   skid: { x: -420, z: 70, gap: 85, r: 30 }, // skidpad: ikki doira markazi x±gap, chizilgan halqa radiusi
   konus: { x: 340, z: 80, h: 100 }, // konus maydoni: 200×200 kvadrat markazi va yarim o'lchami
   slalom: { x0: 225, fin: 470, z: 80 }, // katta slalom: start, marra, o'q chizig'i
@@ -38,16 +38,18 @@ export function initPoligon(game) {
   const ept = pgWorld(L.point[0], L.point[1]);
   game.points.push({ x: ept[0], z: ept[1], kind: 'poligon', r: 7 });
   (game.mapExtra = game.mapExtra || []).push((c, P) => {
-    const k = [[-L.hl, -L.hw], [L.hl, -L.hw], [L.hl, L.hw], [-L.hl, L.hw]].map((q) => pgWorld(q[0], q[1]));
-    c.beginPath(); k.forEach((q, i) => (i ? c.lineTo(P(q[0]), P(q[1])) : c.moveTo(P(q[0]), P(q[1])))); c.closePath();
-    c.lineWidth = 3; c.strokeStyle = 'rgba(40,46,58,.9)'; c.stroke();
-    c.font = '800 15px system-ui'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(10,14,24,.85)'; c.strokeText('Poligon', P(L.x), P(L.z) + 5); c.fillStyle = '#4fd2ff'; c.fillText('Poligon', P(L.x), P(L.z) + 5);
+    const poly = (pts, fill, stroke, lw) => { c.beginPath(); pts.forEach((q, i) => { const w = pgWorld(q[0], q[1]); i ? c.lineTo(P(w[0]), P(w[1])) : c.moveTo(P(w[0]), P(w[1])); }); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineWidth = lw; c.strokeStyle = stroke; c.stroke(); } };
+    poly([[-L.hl, -L.hw], [L.hl, -L.hw], [L.hl, L.hw], [-L.hl, L.hw]], 'rgba(150,156,168,.55)', 'rgba(36,42,54,.95)', 2.5); // to'ldirilgan maydon + qora chet
+    poly([[-884, -162], [746, -162], [746, -78], [-884, -78]], 'rgba(78,84,96,.85)'); // drag lentasi
+    poly([[-620, -6], [-230, -6], [-230, 170], [-620, 170]], 'rgba(110,116,128,.7)'); // skidpad
+    poly([[185, -16], [505, -16], [505, 192], [185, 192]], 'rgba(110,116,128,.7)'); // slalom
+    c.font = '800 17px system-ui'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(10,14,24,.85)'; c.strokeText('Poligon', P(L.x), P(L.z) - 10); c.fillStyle = '#4fd2ff'; c.fillText('Poligon', P(L.x), P(L.z) - 10);
   });
 
   const M = (game.poligon = { defs, L, world: pgWorld, local: pgLocal, ax: PG_AX });
   // sinovlar uchun avtopilotlar: drag chizig'i, butun maydon bo'ylab, slalom darvozalari
   M.dragAp = (ms = 90) => { const pts = []; for (let x = L.drag.x0 - 10; x <= L.drag.x0 + L.drag.len + 80; x += 8) pts.push(pgWorld(x, L.drag.z)); return new Autopilot(pts, { maxSpeed: ms }); };
-  M.topAp = (ms = 300) => { const pts = []; for (let x = -870; x <= 870; x += 10) pts.push(pgWorld(x, 20)); return new Autopilot(pts, { maxSpeed: ms }); };
+  M.topAp = (ms = 300) => { const pts = []; for (let x = -866; x <= 600; x += 10) pts.push(pgWorld(x, L.drag.z)); return new Autopilot(pts, { maxSpeed: ms }); }; // trassa bo'ylab (devorgacha yetmaydi)
   M.slalomAp = (ms = 11) => { const pts = [pgWorld(L.slalom.x0 - 12, L.slalom.z)]; for (const cn of PG_CONES) { pts.push(pgWorld(cn.x - 12, cn.z + cn.side * 2.2)); pts.push(pgWorld(cn.x, cn.z + cn.side * 4.4)); } pts.push(pgWorld(L.slalom.fin + 4, L.slalom.z), pgWorld(L.slalom.fin + 24, L.slalom.z)); return new Autopilot(pts, { maxSpeed: ms }); };
   const starsByTime = (t, thr) => (t <= thr[2] ? 3 : t <= thr[1] ? 2 : t <= thr[0] ? 1 : 0);
   // Drag uchun transportga mos vaqt bahosi: sodda model (torti kuchi, quvvat, havo qarshiligi) bilan 1000 m integrali
@@ -67,7 +69,7 @@ export function initPoligon(game) {
   function setup(a) {
     const e = a.def, mk = (a.pg = { pen: 0, hits: new Set(), gate: 0, max: 0, last: 0, out: 0 });
     if (e.id === 'pg1') { const est = dragEst(); e.thr = [+(est * 1.5 + 3).toFixed(1), +(est * 1.24 + 1.5).toFixed(1), +(est * 1.09 + 0.7).toFixed(1)]; a.limit = Math.round(e.thr[0] + 15); const w = pgWorld(L.drag.x0, L.drag.z); car.place(w[0], w[1], PG_AX); }
-    else if (e.id === 'pg2') { const top = car.vTop * 3.6; e.thr = [Math.round(top * 0.55 / 5) * 5, Math.round(top * 0.72 / 5) * 5, Math.round(top * 0.88 / 5) * 5]; a.limit = 60; const w = pgWorld(-860, 20); car.place(w[0], w[1], PG_AX); }
+    else if (e.id === 'pg2') { const top = car.vTop * 3.6; e.thr = [Math.round(top * 0.55 / 5) * 5, Math.round(top * 0.72 / 5) * 5, Math.round(top * 0.88 / 5) * 5]; a.limit = 60; const w = pgWorld(-866, -100); car.place(w[0], w[1], PG_AX); }
     else if (e.id === 'pg3') { a.limit = e.secs; const w = pgWorld(L.skid.x, L.skid.z - 55); car.place(w[0], w[1], PG_AX); }
     else { restoreCones(); a.limit = 90; const w = pgWorld(L.slalom.x0, L.slalom.z); car.place(w[0], w[1], PG_AX); }
     game.prevP = car.p.slice(); game.cam.snap();

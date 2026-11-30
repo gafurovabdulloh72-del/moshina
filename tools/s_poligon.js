@@ -17,11 +17,17 @@ export default async ({ page, shot }) => {
   const site = await page.evaluate(() => {
     const M = G.poligon, L = M.L; let dy = 0, coll = 0, asf = 0, nn = 0;
     const py = G.site.poligon.y;
-    for (let lx = -880; lx <= 880; lx += 40) for (const lz of [-180, -120, 0, 80, 180]) {
+    const pts = []; // asfalt bo'laklari: drag lentasi, skidpad aproni, slalom kvadrati, paddok
+    for (let lx = -852; lx <= 730; lx += 40) { pts.push([lx, L.drag.z]); pts.push([lx, -90]); }
+    for (let lx = -585; lx <= -265; lx += 32) for (const lz of [30, 80, 135]) pts.push([lx, lz]);
+    for (let lx = 215; lx <= 475; lx += 26) for (const lz of [20, 90, 160]) pts.push([lx, lz]);
+    for (let lx = 770; lx <= 880; lx += 25) pts.push([lx, -120]);
+    for (const [lx, lz] of pts) {
       const [x, z] = M.world(lx, lz), g = G.T.ground(x, z, 1e9);
       dy = Math.max(dy, Math.abs(g.y - py)); nn++;
       if (g.surf === G.T.SURF.ASPHALT) asf++;
     }
+    for (let lx = -880; lx <= 880; lx += 60) for (const lz of [-190, -40, 190]) dy = Math.max(dy, Math.abs(G.T.ground(...M.world(lx, lz), 1e9).y - py)); // butun maydon tekisligi (o'tloq orolchalari bilan)
     for (let lx = -870; lx <= 700; lx += 15) { const [x, z] = M.world(lx, L.drag.z); // drag chizig'i toza (to'siqdan oldin)
       if (lx < L.drag.wall - 6 && G.COL.query(x, z, 2.5).some((o) => { if (o.dead) return false; let qx = o.x, qz = o.z;
         if (o.t === 1) { const sx = o.x2 - o.x, sz = o.z2 - o.z, tt = Math.max(0, Math.min(1, ((x - o.x) * sx + (z - o.z) * sz) / (sx * sx + sz * sz || 1))); qx = o.x + sx * tt; qz = o.z + sz * tt; }
@@ -76,14 +82,14 @@ export default async ({ page, shot }) => {
   // 7. Drag oxiridagi to'siq mashinani to'xtatadi
   const wall = await page.evaluate(() => {
     if (G.act) G.endAct(false, 'cancel');
-    const M = G.poligon, w0 = M.world(480, M.L.drag.z);
+    const M = G.poligon, w0 = M.world(520, M.L.drag.z);
     const c0 = G.state.stats.crashes;
     G.teleport(w0[0], w0[1], M.ax, 13);
-    G.auto = { input: () => ({ throttle: 1 }) }; G.sim(14); G.auto = null;
+    G.auto = { input: () => ({ throttle: 1 }) }; G.sim(20); G.auto = null;
     const lq = M.local(G.car.p[0], G.car.p[2]);
     return { v: +(G.car.speed * 3.6).toFixed(0), lx: Math.round(lq[0]), crash: G.state.stats.crashes - c0 };
   });
-  ok('tosiq', wall.v < 12 && wall.lx < 690 && wall.crash >= 1, JSON.stringify(wall));
+  ok('tosiq', wall.v < 12 && wall.lx < 730 && wall.crash >= 1, JSON.stringify(wall));
 
   // 8. Saqlov: yulduz, rekordlar va transport jadvali qayta yuklashda qoladi
   await page.evaluate(() => G.save());
@@ -108,7 +114,7 @@ export default async ({ page, shot }) => {
     if (!G.state.veh.own.includes('bolid')) G.state.veh.own.push('bolid');
     G.setVehicle('bolid');
     G.poligon.start('pg2'); G.sim(3);
-    G.auto = G.poligon.topAp(320);
+    const ap = G.poligon.topAp(320); G.auto = { input: (c) => Object.assign(ap.input(c), { nitro: true }) }; // nitro bilan 300+ chiqadi
     G.runUntil('G.car.speed*3.6 > 300 || !G.act', 60);
     G.advance(0.08);
     return +(G.car.speed * 3.6).toFixed(0);
