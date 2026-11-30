@@ -44,7 +44,8 @@
     "test:avtomaktab": "node tools/shot.mjs tools/s_avtomaktab.js",
     "test:avtodrom": "node tools/shot.mjs tools/s_avtodrom.js",
     "test:tyuning": "node tools/shot.mjs tools/s_tyuning.js",
-    "test:poligon": "node tools/shot.mjs tools/s_poligon.js"
+    "test:poligon": "node tools/shot.mjs tools/s_poligon.js",
+    "test:chempionat": "node tools/shot.mjs tools/s_chempionat.js"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

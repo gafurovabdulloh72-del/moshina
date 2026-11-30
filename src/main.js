@@ -53,6 +53,7 @@ import { initTabiat } from './tabiat.js';
 import { initMaktab } from './maktab.js';
 import { initAvtodrom } from './avtodrom.js';
 import { initPoligon } from './poligon.js';
+import { initChempionat } from './chempionat.js';
 
 const FIXED = 1 / 120, TEST = !!window.__TEST;
 const game = (window.G = { T, THREE, Autopilot, COL: COLL, mode: 'menu', time: 0, hour: 9.5, dayLen: 20 * 60, hooks: [], subN: 2, hudOn: true });
@@ -133,6 +134,7 @@ async function boot() {
   initMaktab(game); // avtomaktab: imtihonlar maydonchasi (aerodrom yonida), 5 imtihon va haydovchilik guvohnomasi
   initAvtodrom(game); // avtodrom: yopiq halqa poyga treki (o'tloq tekisligida), 3 trek poygasi
   initPoligon(game); // poyga poligoni: 1,8 km ulkan asfalt maydon — drag, radar tezligi, skidpad drift, katta slalom
+  initChempionat(game); // chempionat: 3 liga mavsumi — mavjud poygalar bosqich sifatida, ochko jadvali, kubok (poyga/avtodromdan keyin — ular ustiga quriladi)
   initHaydash(game); // haydash yordamchilari: kruiz-kontrol [K], o'nglash taklifi, radar ogohlantirishi, burilish strelkasi, orqaga kamera, rul sezgirligi
   game.applyQuality('boot'); resize();
   game.gfx.precompile(); // barcha sheyderlar yuklash paytida tayyorlanadi

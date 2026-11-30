@@ -47,7 +47,8 @@ function defState() {
     daromad: { rep: {}, jobs: {}, days: [], all: {}, cargo: {}, hives: [], rent: {}, bank: { dep: 0, day: -1, earned: 0 }, coop: { n: 0, cost: 0, day: -1, earned: 0, hist: [] }, photo: { n: 0 } }, // daromad.js: ishlar obro'si {ish: tajriba}, ish hisobi {ish: {n, earn, best}}, kunlik daromad manbalari [[kun, {manba: so'm}, xarajat]], jami manbalar, savdo yuki {tovar: dona}, asalari uyalari [{h}], ijaradagi transportlar {id: {left, h, earn}}, omonat, kooperativ ulushi, suratlar soni
     maktab: { lic: 0, seen: 0 }, // maktab.js: haydovchilik guvohnomasi olinganmi, maydoncha yo'l-yo'rig'i ko'rsatilganmi (imtihon yulduzlari st.stars'da)
     avtodrom: { seen: 0, lap: 0 }, // avtodrom.js: trek yo'l-yo'rig'i ko'rsatilganmi, eng tez aylana (poyga yulduz/vaqtlari st.stars/st.best'da)
-    poligon: { seen: 0, drag: {}, tops: {}, runs: 0 } }; // poligon.js: yo'l-yo'riq, transport bo'yicha drag (s) va radar (km/soat) rekordlari, urinishlar soni
+    poligon: { seen: 0, drag: {}, tops: {}, runs: 0 },
+    chemp: { liga: 0, bosqich: 0, ochko: [0, 0, 0, 0], orin: [], ochiq: 1, kubok: [0, 0, 0], run: 0, nat: null } }; // poligon.js: yo'l-yo'riq, transport bo'yicha drag (s) va radar (km/soat) rekordlari, urinishlar soni
 }
 function loadState() {
   const d = defState(); let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* saqlangan o'yin yo'q */ }
