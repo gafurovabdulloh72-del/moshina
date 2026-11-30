@@ -9,7 +9,7 @@ export default async ({ page, shot }) => {
   await page.evaluate(() => { localStorage.clear(); }); await reload();
   await page.evaluate(() => { window._save = G.save; G.save = () => {}; G.state.money = 5000; G.mode = 'play'; });
 
-  await T('tuzilish: 3 liga, bosqichlar mavjud poygalar, acts/yulduz o\'zgarmagan', `(()=>{ const C=G.chempionat, S=G.state.chemp; return { ok: !!C && C.LIGAS.length===3 && C.LIGAS[0].stages.length===3 && C.LIGAS[1].stages.length===4 && C.LIGAS[2].stages.length===5 && C.LIGAS.every(L=>L.stages.every(id=>!!C.stageDef(id))) && C.LIGAS[2].stages.some(id=>id[0]==='a') && G.acts.acts.length===98 && G.maxStars===294 && S.liga===0 && S.bosqich===0 && S.ochiq===1 && S.kubok.join()==='0,0,0', st:G.state.chemp }; })()`);
+  await T('tuzilish: 3 liga, bosqichlar mavjud poygalar, acts/yulduz o\'zgarmagan', `(()=>{ const C=G.chempionat, S=G.state.chemp; return { ok: !!C && C.LIGAS.length===3 && C.LIGAS[0].stages.length===3 && C.LIGAS[1].stages.length===4 && C.LIGAS[2].stages.length===5 && C.LIGAS.every(L=>L.stages.every(id=>!!C.stageDef(id))) && C.LIGAS[2].stages.some(id=>id[0]==='a') && G.acts.acts.length===102 && G.maxStars===306 && S.liga===0 && S.bosqich===0 && S.ochiq===1 && S.kubok.join()==='0,0,0', st:G.state.chemp }; })()`);
 
   await T('qulf: Kumush/Oltin yopiq', `(()=>{ const C=G.chempionat; const a=C.start(1), b=C.start(2); return { ok: a===false && b===false && !G.act }; })()`);
 
