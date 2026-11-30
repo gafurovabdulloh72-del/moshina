@@ -51,6 +51,7 @@ import { initHaydash } from './haydash.js';
 import { initTabiat } from './tabiat.js';
 import { initMaktab } from './maktab.js';
 import { initAvtodrom } from './avtodrom.js';
+import { initChempionat } from './chempionat.js';
 
 const FIXED = 1 / 120, TEST = !!window.__TEST;
 const game = (window.G = { T, THREE, Autopilot, COL: COLL, mode: 'menu', time: 0, hour: 9.5, dayLen: 20 * 60, hooks: [], subN: 2, hudOn: true });
@@ -130,6 +131,7 @@ async function boot() {
   initDaromad(game); // ish e'lonlari va yangi daromad yo'llari: transport ishlari, piyoda ishlar, savdo va hunar, sarmoya; telefon «Daromad»
   initMaktab(game); // avtomaktab: imtihonlar maydonchasi (aerodrom yonida), 5 imtihon va haydovchilik guvohnomasi
   initAvtodrom(game); // avtodrom: yopiq halqa poyga treki (o'tloq tekisligida), 3 trek poygasi
+  initChempionat(game); // chempionat: 3 liga mavsumi — mavjud poygalar bosqich sifatida, ochko jadvali, kubok (poyga/avtodromdan keyin — ular ustiga quriladi)
   initHaydash(game); // haydash yordamchilari: kruiz-kontrol [K], o'nglash taklifi, radar ogohlantirishi, burilish strelkasi, orqaga kamera, rul sezgirligi
   game.applyQuality('boot'); resize();
   game.gfx.precompile(); // barcha sheyderlar yuklash paytida tayyorlanadi
