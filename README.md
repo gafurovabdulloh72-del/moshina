@@ -414,6 +414,10 @@ Hamma ish bitta joyda — **💼 Ish e'lonlari** (telefon → 📋 E'lonlar, pau
 
 ---
 
+### 2.24. Chempionat
+
+🏆 Orol chempionati — 3 liga (Bronza/Kumush/Oltin): mavjud halqa va avtodrom poygalaridan iborat mavsum, har bosqichda o'rin uchun ochko (10/6/3), jadvalda siz va uch doimiy raqib (Aziz, Lola, Rustam). Mavsum g'olibi kubok (sovrin javonida) va katta pul oladi, keyingi liga ochiladi — yuqori ligada raqiblar tezroq. Kirish: Poygalar oynasi [1], avtodrom [E] yoki Sayohat pasporti. Sinov: `npm run test:chempionat`.
+
 ### 2.23. Poyga poligoni va aksessuarlar do'koni
 
 **Poyga poligoni** — xaritaning eng katta bo'sh tekisligida (tayga, Muzko'l janubi-g'arbida) 1,8 km uzun, 400 m keng tep-tekis asfalt maydon: drag-trassa (start svetofori, masofa taxtalari, qum tormoz zonasi), skidpad doiralari, 200×200 m konus maydoni va radar. [E] orqali 4 chellenj — Drag 1000 m (yulduz chegaralari transportga mos, har transportda alohida rekord), Eng yuqori tezlik, Skidpad drift, Katta slalom; rekordlar taxtasi transport bo'yicha. Sinov: `npm run test:poligon`.
